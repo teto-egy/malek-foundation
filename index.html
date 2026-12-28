@@ -939,9 +939,9 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 
     <div class="form-card reveal">
       <h2 style="font-size:1.4rem;margin-bottom:18px">استمارة تسجيل متطوع</h2>
-      <form name="volunteer" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-form
+      <form name="volunteer" method="POST" action="https://script.google.com/macros/s/AKfycbzjQheZvkG1LaVv2G028xrY4GhcM31vyAqg_xTskf6l40yp9QJ4r_q5zMclFxMM9m--/exec" data-form
             data-success="وصلنا طلبك. شكرًا إنك عايز تشارك — المؤسسة هتواصل معاك.">
-        <input type="hidden" name="form-name" value="volunteer">
+        <input type="hidden" name="form" value="volunteer">
         <p class="hp"><label>متسيبش الخانة دى فاضية <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1080,12 +1080,16 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
           <div><dt>جهة الإشراف</dt><dd>مديرية التضامن الاجتماعى بسوهاج</dd></div>
           <div><dt>رقم القيد</dt><dd>1947 لسنة 2026</dd></div>
         </dl>
-        <div class="btn-row" style="margin-top:20px">
-          <a class="btn btn--ghost" data-wa="السلام عليكم، عايز أستفسر عن مؤسسة مالك" href="#"><svg class="" aria-hidden="true"><use href="#i-whatsapp"></use></svg> واتساب</a>
+        <div class="contact-lines" style="margin-top:18px">
+          <p style="font-size:1.05rem"><strong>موبايل / واتساب:</strong> <a href="tel:+201113277287" dir="ltr" style="font-weight:700">0111 327 7287</a></p>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <a class="btn" data-wa="السلام عليكم، عايز أستفسر عن مؤسسة مالك" href="#"><svg class="" aria-hidden="true"><use href="#i-whatsapp"></use></svg> واتساب</a>
+          <a class="btn btn--ghost" data-tel href="#"><svg class="" aria-hidden="true"><use href="#i-phone"></use></svg> اتصل بينا</a>
           <a class="btn btn--ghost" data-mail href="#"><svg class="" aria-hidden="true"><use href="#i-mail"></use></svg> إيميل</a>
           <a class="btn btn--ghost" data-fb href="#"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg> فيسبوك</a>
         </div>
-        <p class="muted" style="margin-top:14px;font-size:.84rem">وسائل التواصل الرسمية بتتضاف هنا أول ما تتعتمد. لحد ساعتها ابعتلنا من الفورم.</p>
+        <p class="muted" style="margin-top:14px;font-size:.84rem">الرقم مؤقت لحد ما المؤسسة تعتمد أرقامها الرسمية، وأى وسيلة تواصل تانية هتتضاف هنا أول ما تتعتمد.</p>
       </div>
       <div class="map reveal">
         <iframe title="خريطة موقع المؤسسة — سوهاج" src="https://maps.google.com/maps?q=%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%89%20%D8%A7%D9%84%D8%AC%D8%A7%D9%85%D8%B9%D8%A9%20%D8%B3%D9%88%D9%87%D8%A7%D8%AC&amp;hl=ar&amp;z=14&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -1095,9 +1099,9 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     <div class="form-card reveal" style="margin-top:clamp(28px,4vw,48px)">
       <h2 style="font-size:1.5rem;margin-bottom:6px">ابعتلنا رسالة</h2>
       <p class="muted" style="margin-bottom:20px;font-size:.9rem">اكتب بياناتك ورسالتك، وهنرجعلك في أقرب وقت.</p>
-      <form name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-form
+      <form name="contact" method="POST" action="https://script.google.com/macros/s/AKfycbzjQheZvkG1LaVv2G028xrY4GhcM31vyAqg_xTskf6l40yp9QJ4r_q5zMclFxMM9m--/exec" data-form
             data-success="وصلت رسالتك. شكرًا لتواصلك — هنرد عليك في أقرب وقت.">
-        <input type="hidden" name="form-name" value="contact">
+        <input type="hidden" name="form" value="contact">
         <p class="hp"><label>متسيبش الخانة دى فاضية <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="grid grid--2" style="gap:0 18px">
           <div class="field">
@@ -1215,7 +1219,9 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
      facebook : لينك صفحة الفيسبوك. لو فاضي، يختفي.
   */
   var SITE = {
-    whatsapp: "",
+    whatsapp: "201113277287",
+    phone: "+201113277287",
+    phoneDisplay: "0111 327 7287",
     email: "",
     facebook: ""
   };
@@ -1285,6 +1291,10 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     el.href = "https://wa.me/" + SITE.whatsapp + (msg ? "?text=" + encodeURIComponent(msg) : "");
     el.target = "_blank"; el.rel = "noopener";
   });
+  document.querySelectorAll("[data-tel]").forEach(function (el) {
+    if (!SITE.phone) { el.remove(); return; }
+    el.href = "tel:" + SITE.phone;
+  });
   document.querySelectorAll("[data-mail]").forEach(function (el) {
     if (!SITE.email) { el.remove(); return; }
     el.href = "mailto:" + SITE.email;
@@ -1294,32 +1304,57 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     el.href = SITE.facebook; el.target = "_blank"; el.rel = "noopener";
   });
 
-  /* ===== فورمات (Netlify Forms) ===== */
+  /* ===== الفورمات → Google Sheet عبر Apps Script ===== */
+  var FIELD_MAP = {
+    "الاسم": "name",
+    "الموبايل": "contact",
+    "وسيلة التواصل": "contact",
+    "المجال": "field",
+    "المواعيد": "avail",
+    "المنطقة": "area",
+    "الموضوع": "subject",
+    "ملاحظات": "message",
+    "الرسالة": "message"
+  };
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     var status = form.querySelector("[data-status]");
     var submit = form.querySelector("[type=submit]");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
+      var endpoint = form.getAttribute("action");
       var data = new FormData(form);
-      var body = new URLSearchParams();
-      data.forEach(function (v, k) { body.append(k, v); });
+      var params = new URLSearchParams();
+      var acc = {};
+      data.forEach(function (v, k) {
+        var key = FIELD_MAP[k];
+        if (!key) return;
+        if (k === "المواعيد") { acc.avail = (acc.avail ? acc.avail + "، " : "") + v; return; }
+        acc[key] = v;
+      });
+      params.append("form", form.getAttribute("name") === "contact" ? "contact" : "volunteer");
+      Object.keys(acc).forEach(function (k) { params.append(k, acc[k]); });
       if (submit) { submit.disabled = true; submit.dataset.label = submit.textContent; submit.textContent = "بيتبعت..."; }
-      fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
-        .then(function (r) {
-          if (!r.ok) throw new Error("http " + r.status);
+      if (status) { status.classList.remove("is-visible", "is-error"); status.textContent = ""; }
+      var fail = function () {
+        if (!status) return;
+        status.textContent = "معلش، الإرسال ماحصلش. جرّب تاني، أو كلّمنا على واتساب " + SITE.phoneDisplay + ".";
+        status.classList.add("is-visible", "is-error");
+      };
+      fetch(endpoint, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: params.toString()
+      })
+        .then(function () {
           form.reset();
           if (status) {
             status.textContent = form.getAttribute("data-success") || "تم الإرسال بنجاح. شكرًا لك.";
             status.classList.remove("is-error"); status.classList.add("is-visible");
           }
         })
-        .catch(function () {
-          if (status) {
-            status.textContent = "معلش، الإرسال ماحصلش. جرّب تاني بعد شوية أو كلّمنا على واتساب.";
-            status.classList.add("is-visible", "is-error");
-          }
-        })
+        .catch(fail)
         .then(function () {
           if (submit) { submit.disabled = false; submit.textContent = submit.dataset.label || "إرسال"; }
         });
