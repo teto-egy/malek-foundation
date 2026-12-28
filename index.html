@@ -684,7 +684,7 @@ html[data-theme="light"] .site-footer{background:linear-gradient(180deg,var(--bg
     <div class="cta reveal">
       <span class="kicker" style="justify-content:center">شارك في الخير</span>
       <h2>وقتك ومهارتك بيفرقوا</h2>
-      <p>لو عندك وقت أو خبرة تساهم بيها، سجّل كمتطوع والمؤسسة هتواصل معاك لما تحتاج مجالك.</p>
+      <p>لو عندك وقت أو خبرة تساهم بيها، سجّل كمتطوع والمؤسسة هتواصل معاك لما تحتاج مجهودك.</p>
       <div class="btn-row center">
         <a class="btn" href="#/volunteer"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg> سجّل كمتطوع</a>
         <a class="btn btn--ghost" href="#/contact">اتصل بنا <svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
@@ -888,7 +888,7 @@ html[data-theme="light"] .site-footer{background:linear-gradient(180deg,var(--bg
   <div class="wrap">
     <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>التطوع</span></div>
     <h1>التطوع معنا</h1>
-    <p>سجّل بياناتك، واختار المجال والمواعيد اللى تناسبك. المؤسسة هتواصل معاك لما تحتاج مجالك.</p>
+    <p>سجّل بياناتك، واختار المجال والمواعيد اللى تناسبك. المؤسسة هتواصل معاك لما تحتاج مجهودك.</p>
   </div>
 </section>
 
@@ -1308,20 +1308,14 @@ html[data-theme="light"] .site-footer{background:linear-gradient(180deg,var(--bg
   function show(){
     var h=(location.hash||'#/home').replace('#/','');
     if(routes.indexOf(h)<0) h='home';
-    routes.forEach(function(r){
-      var el=document.getElementById('route-'+r);
-      if(el) el.hidden = (r!==h);
-    });
+    routes.forEach(function(r){var el=document.getElementById('route-'+r); if(el) el.hidden=(r!==h);});
     document.querySelectorAll('a[href^="#/"]').forEach(function(a){
-      if(a.getAttribute('href')==='#/'+h){a.setAttribute('aria-current','page');}
-      else{a.removeAttribute('aria-current');}
+      if(a.getAttribute('href')==='#/'+h){a.setAttribute('aria-current','page');} else {a.removeAttribute('aria-current');}
     });
-    document.querySelector('[data-drawer]').classList.remove('is-open');
-    document.body.style.overflow='';
-    window.scrollTo(0,0);
+    var d=document.querySelector('[data-drawer]'); if(d) d.classList.remove('is-open');
+    document.body.style.overflow=''; window.scrollTo(0,0);
   }
-  window.addEventListener('hashchange',show);
-  window.addEventListener('DOMContentLoaded',show);
+  window.addEventListener('hashchange',show); window.addEventListener('DOMContentLoaded',show);
 })();
 </script>
 </body>
