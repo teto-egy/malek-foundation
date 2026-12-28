@@ -1333,7 +1333,12 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
         acc[key] = v;
       });
       params.append("form", form.getAttribute("name") === "contact" ? "contact" : "volunteer");
-      Object.keys(acc).forEach(function (k) { params.append(k, acc[k]); });
+      Object.keys(acc).forEach(function (k) {
+        var v = acc[k];
+        /* الأرقام تتحفظ كنص في الشيت عشان الصفر اللي في الأول ما يضيعش */
+        if (k === "contact" && /^[0-9+][0-9\s\-()]{6,}$/.test(String(v).trim())) { v = "'" + String(v).trim(); }
+        params.append(k, v);
+      });
       if (submit) { submit.disabled = true; submit.dataset.label = submit.textContent; submit.textContent = "بيتبعت..."; }
       if (status) { status.classList.remove("is-visible", "is-error"); status.textContent = ""; }
       var fail = function () {
