@@ -454,6 +454,25 @@ html[data-theme="light"] .site-footer{background:linear-gradient(180deg,var(--bg
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
 
+
+/* الوضع الفاتح: الأزرار الثانوية */
+html[data-theme="light"] .btn--ghost{
+  color:#0f3d24;background:#fffdf7;border-color:rgba(169,131,42,.55);
+  box-shadow:0 10px 24px -22px rgba(18,38,27,.55);
+}
+html[data-theme="light"] .btn--ghost:hover{background:#ffffff;border-color:var(--gold);color:#0b2c1a}
+html[data-theme="light"] .btn[aria-disabled="true"]{color:#4e6156;border-color:rgba(169,131,42,.45);background:#fffdf7}
+html[data-theme="light"] .kicker{color:#8a6a1f}
+html[data-theme="light"] .nav a{color:#3c4f43}
+html[data-theme="light"] .nav a:hover{color:#12261b;background:rgba(169,131,42,.10)}
+html[data-theme="light"] .brand__sub{color:#5d6f62}
+html[data-theme="light"] .card p,html[data-theme="light"] .lead,html[data-theme="light"] .muted{color:#42564a}
+html[data-theme="light"] .strip__item{color:#12261b}
+html[data-theme="light"] .strip__item span{color:#52645a}
+html[data-theme="light"] .hero-note{color:#4e6156}
+html[data-theme="light"] .project__body p{color:#42564a}
+html[data-theme="light"] .field .hint,html[data-theme="light"] .form-note{color:#4e6156}
+
 /* ---------- responsive ---------- */
 @media (max-width:1000px){
   .hero-grid{grid-template-columns:1fr;text-align:center}
@@ -1309,20 +1328,12 @@ html[data-theme="light"] .site-footer{background:linear-gradient(180deg,var(--bg
 </script>
 
 <script>
-(function(){
-  var routes=['home','about','fields','projects','volunteer','transparency','contact','donate'];
-  function show(){
-    var h=(location.hash||'#/home').replace('#/','');
-    if(routes.indexOf(h)<0) h='home';
-    routes.forEach(function(r){var el=document.getElementById('route-'+r); if(el) el.hidden=(r!==h);});
-    document.querySelectorAll('a[href^="#/"]').forEach(function(a){
-      if(a.getAttribute('href')==='#/'+h){a.setAttribute('aria-current','page');} else {a.removeAttribute('aria-current');}
-    });
-    var d=document.querySelector('[data-drawer]'); if(d) d.classList.remove('is-open');
-    document.body.style.overflow=''; window.scrollTo(0,0);
-  }
-  window.addEventListener('hashchange',show); window.addEventListener('DOMContentLoaded',show);
-})();
+(function(){var routes=['home','about','fields','projects','volunteer','transparency','contact','donate'];
+function show(){var h=(location.hash||'#/home').replace('#/','');if(routes.indexOf(h)<0)h='home';
+routes.forEach(function(r){var el=document.getElementById('route-'+r);if(el)el.hidden=(r!==h);});
+document.querySelectorAll('a[href^="#/"]').forEach(function(a){if(a.getAttribute('href')==='#/'+h){a.setAttribute('aria-current','page');}else{a.removeAttribute('aria-current');}});
+var d=document.querySelector('[data-drawer]');if(d)d.classList.remove('is-open');document.body.style.overflow='';window.scrollTo(0,0);}
+window.addEventListener('hashchange',show);window.addEventListener('DOMContentLoaded',show);})();
 </script>
 </body>
 </html>
