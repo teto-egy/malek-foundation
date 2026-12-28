@@ -189,7 +189,7 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
   transform:translateX(-100%);transition:transform .38s cubic-bezier(.4,0,.2,1);visibility:hidden;
 }
 html[dir="rtl"] .drawer{transform:translateX(100%)}
-.drawer.is-open{transform:translateX(0);visibility:visible}
+html[dir="rtl"] .drawer.is-open,.drawer.is-open{transform:translateX(0);visibility:visible}
 .drawer__top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .drawer nav{display:flex;flex-direction:column;gap:4px}
 .drawer nav a{
@@ -472,6 +472,11 @@ html[data-theme="light"] .strip__item span{color:#52645a}
 html[data-theme="light"] .hero-note{color:#4e6156}
 html[data-theme="light"] .project__body p{color:#42564a}
 html[data-theme="light"] .field .hint,html[data-theme="light"] .form-note{color:#4e6156}
+
+
+html[data-theme="light"] .gold-text{background:linear-gradient(100deg,#7a5c18,#5c4512 50%,#3f2f0c)}
+html[data-theme="light"] .cta p,html[data-theme="light"] .section-head p{color:#3f5449}
+html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 
 /* ---------- responsive ---------- */
 @media (max-width:1000px){
@@ -1238,11 +1243,11 @@ html[data-theme="light"] .field .hint,html[data-theme="light"] .form-note{color:
       return;
     }
     var open = e.target.closest("[data-drawer-open]");
-    if (open) { document.querySelector("[data-drawer]").classList.add("is-open"); document.body.style.overflow = "hidden"; return; }
+    if (open) { document.querySelector("[data-drawer]").classList.add("is-open"); document.body.style.overflow = "hidden"; document.querySelectorAll("[data-drawer-open]").forEach(function(b){b.setAttribute("aria-expanded","true")}); return; }
     var close = e.target.closest("[data-drawer-close]");
-    if (close) { document.querySelector("[data-drawer]").classList.remove("is-open"); document.body.style.overflow = ""; return; }
+    if (close) { document.querySelector("[data-drawer]").classList.remove("is-open"); document.body.style.overflow = ""; document.querySelectorAll("[data-drawer-open]").forEach(function(b){b.setAttribute("aria-expanded","false")}); return; }
     var link = e.target.closest("[data-drawer] a");
-    if (link) { document.querySelector("[data-drawer]").classList.remove("is-open"); document.body.style.overflow = ""; }
+    if (link) { document.querySelector("[data-drawer]").classList.remove("is-open"); document.body.style.overflow = ""; document.querySelectorAll("[data-drawer-open]").forEach(function(b){b.setAttribute("aria-expanded","false")}); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
