@@ -609,3 +609,13 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 .admin-bar__track{background:var(--line-soft);border-radius:999px;height:8px;overflow:hidden;display:block}
 .admin-bar__fill{display:block;height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));border-radius:999px}
 .admin-bar__num{color:var(--gold);font-weight:700;min-width:32px;text-align:left}
+.foot-links{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sitemap-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sitemap-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sitemap-list a{color:var(--text);text-decoration:none;font-weight:700}
+.sitemap-list li:hover{border-color:var(--gold)}
+.sitemap-list svg{width:16px;height:16px;opacity:.6}
+.admin-card__acts{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.admin-card__acts select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:.85rem}
+.card--quick{min-height:auto;padding:22px}
+.card--quick .card__icon{margin-bottom:14px}
