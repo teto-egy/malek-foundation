@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إعداد حساب المشرف</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#0b1f16;color:#f4f0e3;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px}
+.card{background:#10281c;border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:24px;max-width:420px;width:100%}
+label{display:block;font-size:13px;margin:14px 0 6px;color:#b7c6ba}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.3);background:#0a2015;color:#f4f0e3;font-size:15px;box-sizing:border-box}
+button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:10px;background:#d9b64a;color:#10281c;font-weight:700;font-size:16px}
+pre{margin-top:16px;font-size:12px;white-space:pre-wrap;color:#b7c6ba}</style></head>
+<body><div class="card">
+<h2 style="margin:0 0 6px;font-size:18px">إعداد حساب المشرف</h2>
+<p style="font-size:13px;color:#b7c6ba;margin:0">صفحة مؤقتة لإعداد الحساب مرة واحدة.</p>
+<form id="f">
+<label for="email">الإيميل</label><input id="email" type="email" dir="ltr" value="mahmoudtlahy@gmail.com" required>
+<label for="pass">كلمة السر</label><input id="pass" type="password" dir="ltr" required>
+<button type="submit">إنشاء الحساب</button>
+</form>
+<pre id="out"></pre>
+</div>
+<script>
+var KEY="AIzaSyCg6s8Yey29eKsQ1lqnBy21fau50YArzKA";
+document.getElementById("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var out=document.getElementById("out");
+  out.textContent="بنجرّب...";
+  fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+KEY,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email:document.getElementById("email").value.trim(),password:document.getElementById("pass").value,returnSecureToken:true})
+  }).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+  .then(function(res){
+    if(res.ok){ out.textContent="OK uid="+res.j.localId; }
+    else { out.textContent="ERR "+(res.j.error&&res.j.error.message||"unknown"); }
+  }).catch(function(err){ out.textContent="NET "+err.message; });
+});
+</script>
+</body></html>
