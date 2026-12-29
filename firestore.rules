@@ -37,18 +37,27 @@ service cloud.firestore {
         && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
     }
     match /malek_registrations/{docId} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'kind', 'governorate', 'markaz', 'field', 'age', 'gender', 'email', 'notes', 'source', 'status', 'createdAt', 'sheetRow', 'sheetOk'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'nationalId', 'kind', 'governorate', 'markaz', 'field', 'age', 'gender', 'email', 'notes', 'source', 'status', 'createdAt', 'sheetRow', 'sheetOk', 'photoId', 'photoOk'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 3
         && request.resource.data.name.size() <= 80
         && request.resource.data.phone is string
         && request.resource.data.phone.matches('^01[0-9]{9}$')
+        && request.resource.data.nationalId is string
+        && request.resource.data.nationalId.matches('^[0-9]{14}$')
         && request.resource.data.kind in ['مستفيد', 'متطوع', 'متبرع', 'شريك']
         && request.resource.data.markaz.size() <= 60
         && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 1500);
       allow update: if (request.auth != null
         && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com')
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sheetRow', 'sheetOk']);
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sheetRow', 'sheetOk', 'photoId', 'photoOk']);
+      allow read, delete: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+    }
+    match /malek_reg_photos/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['data', 'type', 'w', 'h', 'createdAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 400000;
       allow read, delete: if request.auth != null
         && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
     }
