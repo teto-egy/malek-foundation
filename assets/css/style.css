@@ -594,7 +594,7 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 .admin-card__date{font-size:.75rem;color:var(--muted);opacity:.8;margin-top:8px}
 .admin-empty{color:var(--muted);font-size:.92rem;text-align:center;padding:28px 10px}
 @media (min-width:720px){
-  .admin-stats{grid-template-columns:repeat(4,1fr)}
+  .admin-stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
   .admin-tools{grid-template-columns:2fr 1fr 1fr auto}
   .admin-list{grid-template-columns:repeat(2,1fr)}
 }
