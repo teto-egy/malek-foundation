@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://teto-egy.github.io/malek-foundation/sitemap.xml
+Sitemap: https://malek-foundation.web.app/sitemap.xml
