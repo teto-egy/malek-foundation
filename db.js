@@ -339,6 +339,18 @@
       left.appendChild(sub);
       h.appendChild(left);
       var right = el("div", "admin-head__actions");
+      var refresh = el("button", "btn btn--ghost btn--sm", "تحديث");
+      refresh.type = "button";
+      refresh.addEventListener("click", function () {
+        refresh.disabled = true;
+        refresh.textContent = "بيحدّث...";
+        loadData().then(function () {
+          render();
+        }).catch(function () {
+          render();
+        });
+      });
+      right.appendChild(refresh);
       [["volunteers", "المتطوعون"], ["stats", "الإحصائيات"]].forEach(function (t) {
         var b = el("button", "btn btn--ghost btn--sm" + (tab === t[0] ? " is-active" : ""), t[1]);
         b.type = "button";
