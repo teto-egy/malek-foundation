@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /members_codes/{code} {
+      allow get: if true;
+      allow list: if request.auth != null
+        && request.auth.uid == '2xITitLU6abKsk5tKa3PbHsYu7I2';
+      allow create, update, delete: if request.auth != null
+        && request.auth.uid == '2xITitLU6abKsk5tKa3PbHsYu7I2';
+      match /uses/{useId} {
+        allow create: if get(/databases/$(database)/documents/members_codes/$(code)).data.active == true;
+        allow read, update, delete: if request.auth != null
+          && request.auth.uid == '2xITitLU6abKsk5tKa3PbHsYu7I2';
+      }
+    }
+    match /members_progress/{code}/games/{game} {
+      allow get: if get(/databases/$(database)/documents/members_codes/$(code)).data.active == true;
+      allow create, update: if get(/databases/$(database)/documents/members_codes/$(code)).data.active == true
+        && request.resource.data.keys().hasOnly(['best', 'stars', 'plays', 'score', 'last'])
+        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 1000
+        && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 3;
+      allow delete: if request.auth != null && request.auth.uid == '2xITitLU6abKsk5tKa3PbHsYu7I2';
+    }
+    // مؤسسة مالك للتنمية والأعمال الخيرية - سوهاج
+    match /malek_volunteers/{docId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 20;
+      allow read, update, delete: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+    }
+    match /malek_messages/{docId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.message is string;
+      allow read, update, delete: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+    }
+    match /malek_registrations/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'kind', 'governorate', 'markaz', 'field', 'age', 'gender', 'email', 'notes', 'source', 'status', 'createdAt', 'sheetRow', 'sheetOk'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^01[0-9]{9}$')
+        && request.resource.data.kind in ['مستفيد', 'متطوع', 'متبرع', 'شريك']
+        && request.resource.data.markaz.size() <= 60
+        && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 1500);
+      allow update: if (request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com')
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sheetRow', 'sheetOk']);
+      allow read, delete: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+    }
+    match /malek_members/{docId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+    }
+    match /malek_settings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+    }
+    match /malek_stats/{docId} {
+      allow read: if request.auth != null
+        && request.auth.token.email == 'mahmoudtlahy+malek@gmail.com';
+      allow create, update: if request.resource.data.keys()
+        .hasOnly(['date', 'kind', 'page', 'count', 'updatedAt']);
+    }
+  }
+}
