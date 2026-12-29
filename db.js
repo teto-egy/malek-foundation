@@ -141,6 +141,198 @@
     }, true);
   }
 
+  /* ===== 2.b) استمارة التسجيل العامة → الموقع (Firestore) + شيت الإكسل (Apps Script) ===== */
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbzjQheZvkG1LaVv2G028xrY4GhcM31vyAqg_xTskf6l40yp9QJ4r_q5zMclFxMM9m--/exec";
+
+  function postToSheet(params) {
+    return fetch(SHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: params.toString()
+    }).then(function (r) { return r.json(); });
+  }
+
+  function normPhone(v) {
+    var s = String(v || "");
+    s = s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    s = s.replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); });
+    s = s.replace(/[^0-9+]/g, "");
+    if (s.indexOf("+20") === 0) s = "0" + s.slice(3);
+    if (s.indexOf("0020") === 0) s = "0" + s.slice(4);
+    if (/^1[0-9]{9}$/.test(s)) s = "0" + s;
+    return s;
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error("timeout")); }, ms);
+      promise.then(function (v) { clearTimeout(t); resolve(v); },
+                   function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+
+  function regRef(id) {
+    return String(id || "").replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase();
+  }
+
+  function wireRegisterForm() {
+    var form = document.getElementById("reg-form");
+    if (!form) return;
+    var status = form.querySelector("[data-status]");
+    var submit = form.querySelector("[type=submit]");
+    var done = document.getElementById("reg-done");
+    var doneNum = document.getElementById("reg-done-num");
+    var doneNote = document.getElementById("reg-done-note");
+    var again = document.getElementById("reg-again");
+    var notesLabel = document.getElementById("reg-notes-label");
+    var notesBox = form.querySelector("#reg-notes");
+    var opened = Date.now();
+
+    var NOTES = {
+      "مستفيد": ["تفاصيل المساعدة المطلوبة", "اكتب باختصار: نوع المساعدة اللي محتاجها وظروفك."],
+      "متطوع": ["خبرتك والوقت المتاح", "اكتب باختصار: خبرتك، والوقت اللي تقدر تشارك فيه."],
+      "متبرع": ["شكل الدعم المقترح", "اكتب باختصار: نوع الدعم اللي تقدر تقدمه."],
+      "شريك": ["شكل التعاون المقترح", "اكتب باختصار: اسم الجهة ونوع التعاون المقترح."]
+    };
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="kind"]'), function (r) {
+      r.addEventListener("change", function () {
+        var m = NOTES[r.value];
+        if (!m || !notesLabel || !notesBox) return;
+        notesLabel.textContent = m[0];
+        notesBox.placeholder = m[1];
+      });
+    });
+
+    function say(msg, isErr) {
+      if (!status) return;
+      status.textContent = msg || "";
+      status.classList.toggle("is-error", !!isErr);
+      if (msg) status.classList.add("is-visible"); else status.classList.remove("is-visible");
+    }
+    function busy(on) {
+      if (!submit) return;
+      if (on) { submit.dataset.label = submit.dataset.label || submit.textContent; submit.disabled = true; submit.textContent = "بيتبعت..."; }
+      else { submit.disabled = false; submit.textContent = submit.dataset.label || "سجّل الآن"; }
+    }
+    var FALLBACK = (window.SITE && SITE.phoneDisplay) || "+20 111 327 7287";
+
+    function showDone(ref, sheetRow) {
+      form.hidden = true;
+      var intro = document.getElementById("reg-intro");
+      if (intro) intro.hidden = true;
+      if (doneNum) doneNum.textContent = ref ? "#" + ref : "—";
+      if (doneNote) {
+        doneNote.textContent = "فريق المؤسسة هيكلمك على الموبايل اللي كتبته، عادة خلال يومين عمل." +
+          (sheetRow ? " واتسجل طلبك في سجل المؤسسة برقم " + sheetRow + "." : "");
+      }
+      if (done) done.hidden = false;
+      try { done.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+
+    if (again) {
+      again.addEventListener("click", function () {
+        form.reset();
+        form.hidden = false;
+        var intro = document.getElementById("reg-intro");
+        if (intro) intro.hidden = false;
+        if (done) done.hidden = true;
+        say("");
+        var n = form.querySelector("#reg-gov");
+        if (n) n.value = "سوهاج";
+        opened = Date.now();
+        try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      say("");
+      var bot = form.querySelector("#reg-bot");
+      if (bot && bot.value) { return; }
+      var data = new FormData(form);
+      var doc = {
+        name: String(data.get("name") || "").trim().replace(/\s+/g, " "),
+        phone: normPhone(data.get("phone")),
+        kind: String(data.get("kind") || "").trim(),
+        governorate: String(data.get("governorate") || "").trim(),
+        markaz: String(data.get("markaz") || "").trim(),
+        field: String(data.get("field") || "").trim(),
+        age: String(data.get("age") || "").trim(),
+        gender: String(data.get("gender") || "").trim(),
+        email: String(data.get("email") || "").trim(),
+        notes: String(data.get("notes") || "").trim().slice(0, 1200),
+        source: "website",
+        status: "جديد"
+      };
+      if (doc.name.length < 3) { say("اكتب الاسم بالكامل (٣ حروف على الأقل).", true); return; }
+      if (!/^01[0-9]{9}$/.test(doc.phone)) { say("رقم الموبايل مش مظبوط، اكتبه ١١ رقم زي 01xxxxxxxxx.", true); return; }
+      if (!doc.governorate) { say("اختار المحافظة.", true); return; }
+      if (doc.markaz.length < 2) { say("اكتب المركز أو المدينة.", true); return; }
+      if (!doc.kind) { say("اختار نوع التسجيل.", true); return; }
+      var cons = form.querySelector("#reg-consent");
+      if (cons && !cons.checked) { say("لازم توافق على استخدام بياناتك للتواصل معاك.", true); return; }
+
+      busy(true);
+      var wait = Math.max(0, 1200 - (Date.now() - opened));
+      var ref = "", siteOk = false, sheetRow = null;
+
+      new Promise(function (res) { setTimeout(res, wait); })
+        .then(function () {
+          return withTimeout(loadSDK().then(function (fb) {
+            doc.createdAt = fb.firestore.FieldValue.serverTimestamp();
+            return fb.firestore().collection("malek_registrations").add(doc);
+          }), 12000);
+        })
+        .then(function (res) {
+          siteOk = true;
+          ref = regRef(res && res.id);
+          return (res && res.id) ? res.id : "";
+        }, function () { return ""; })
+        .then(function (docId) {
+          var p = new URLSearchParams();
+          p.append("form", "register");
+          p.append("name", doc.name);
+          p.append("contact", "'" + doc.phone);
+          p.append("area", doc.governorate + " - " + doc.markaz);
+          p.append("field", doc.kind + (doc.field ? " - " + doc.field : ""));
+          p.append("subject", "تسجيل " + doc.kind + " - " + doc.name);
+          var extra = [];
+          if (doc.age) extra.push("السن: " + doc.age);
+          if (doc.gender) extra.push("النوع: " + doc.gender);
+          if (doc.email) extra.push("الإيميل: " + doc.email);
+          p.append("message", (doc.notes || "") + (extra.length ? (doc.notes ? " | " : "") + extra.join(" | ") : ""));
+          p.append("ref", ref);
+          p.append("kind", doc.kind);
+          p.append("governorate", doc.governorate);
+          p.append("markaz", doc.markaz);
+          return postToSheet(p).then(function (j) {
+            if (j && j.ok) { sheetRow = j.row || null; }
+            return docId;
+          }, function () { return docId; });
+        })
+        .then(function (docId) {
+          if (siteOk && docId && sheetRow) {
+            try {
+              loadSDK().then(function (fb) {
+                fb.firestore().collection("malek_registrations").doc(docId)
+                  .update({ sheetRow: sheetRow, sheetOk: true }).catch(function () {});
+              }).catch(function () {});
+            } catch (err) {}
+          }
+          if (siteOk || sheetRow) {
+            logStat("event", "register");
+            showDone(ref, sheetRow);
+          } else {
+            say("معلش، الإرسال ماحصلش. جرّب تاني، أو كلّمنا على واتساب " + FALLBACK + ".", true);
+          }
+        })
+        .catch(function () {
+          say("معلش، الإرسال ماحصلش. جرّب تاني، أو كلّمنا على واتساب " + FALLBACK + ".", true);
+        })
+        .then(function () { busy(false); });
+    });
+  }
+
   /* ===== 3) تحميلات الملفات ===== */
   function wireDownloads() {
     document.addEventListener("click", function (e) {
@@ -160,7 +352,7 @@
     if (!app || !card || !loginForm) return;
 
     var status = loginForm.querySelector("[data-status]");
-    var fbRef = null, volunteers = [], stats = [], messages = [], tab = "volunteers", shown = 50;
+    var fbRef = null, volunteers = [], stats = [], messages = [], registrations = [], tab = "registrations", shown = 50, shownReg = 50;
 
     function say(msg, isErr) {
       if (!status) return;
@@ -241,7 +433,7 @@
       app.appendChild(grid);
 
       var grid2 = el("div", "admin-stats");
-      [["متطوعون اليوم", v.today], ["هذا الأسبوع", v.week], ["هذا الشهر", v.month], ["إجمالي المتطوعين", v.total],
+      [["إجمالي التسجيلات", registrations.length], ["متطوعون اليوم", v.today], ["هذا الأسبوع", v.week], ["هذا الشهر", v.month], ["إجمالي المتطوعين", v.total],
        ["رسايل اتصل بنا", a.events.contact || 0], ["تحميلات الملفات", a.events.download || 0]].forEach(function (p) {
         var b = el("div", "admin-stat");
         b.appendChild(el("strong", "", String(p[1])));
@@ -351,7 +543,7 @@
         });
       });
       right.appendChild(refresh);
-      [["volunteers", "المتطوعون"], ["messages", "الرسائل"], ["stats", "الإحصائيات"]].forEach(function (t) {
+      [["registrations", "التسجيلات"], ["volunteers", "المتطوعون"], ["messages", "الرسائل"], ["stats", "الإحصائيات"]].forEach(function (t) {
         var b = el("button", "btn btn--ghost btn--sm" + (tab === t[0] ? " is-active" : ""), t[1]);
         b.type = "button";
         b.addEventListener("click", function () { tab = t[0]; render(); });
@@ -368,10 +560,160 @@
     function render() {
       if (tab === "stats") { renderStats(); }
       else if (tab === "messages") { renderMessages(); }
+      else if (tab === "registrations") { renderRegistrations(); }
       else { renderVolunteers(); }
       var who = app.querySelector("[data-admin-email]");
       var u = fbRef && fbRef.auth().currentUser;
       if (who) who.textContent = (u && u.email) || "";
+    }
+
+    var KIND_ORDER = ["مستفيد", "متطوع", "متبرع", "شريك"];
+
+    function regCounts() {
+      var now = new Date();
+      var t = new Date(now); t.setHours(0, 0, 0, 0);
+      var w = new Date(t); w.setDate(w.getDate() - 6);
+      var m = new Date(t); m.setDate(m.getDate() - 29);
+      var c = { today: 0, week: 0, month: 0, total: registrations.length };
+      registrations.forEach(function (r) {
+        var d = toDate(r.createdAt);
+        if (!d) return;
+        if (d >= t) c.today++;
+        if (d >= w) c.week++;
+        if (d >= m) c.month++;
+      });
+      return c;
+    }
+
+    function renderRegistrations() {
+      app.innerHTML = "";
+      app.appendChild(head("تسجيلات الموقع"));
+      var c = regCounts();
+      var grid = el("div", "admin-stats");
+      [["إجمالي التسجيلات", c.total], ["هذا الشهر", c.month], ["هذا الأسبوع", c.week], ["اليوم", c.today]].forEach(function (p) {
+        var b = el("div", "admin-stat");
+        b.appendChild(el("strong", "", String(p[1])));
+        b.appendChild(el("span", "", p[0]));
+        grid.appendChild(b);
+      });
+      app.appendChild(grid);
+
+      var tools = el("div", "admin-tools");
+      var search = el("input");
+      search.type = "search";
+      search.placeholder = "ابحث بالاسم أو الموبايل أو المركز";
+      search.setAttribute("aria-label", "بحث في التسجيلات");
+      var fKind = el("select"); fKind.setAttribute("aria-label", "فلترة بنوع التسجيل");
+      var fGov = el("select"); fGov.setAttribute("aria-label", "فلترة بالمحافظة");
+      var exp = el("button", "btn btn--sm", "تصدير Excel (CSV)");
+      exp.type = "button";
+      tools.appendChild(search); tools.appendChild(fKind); tools.appendChild(fGov); tools.appendChild(exp);
+      app.appendChild(tools);
+
+      var list = el("div", "admin-list");
+      var empty = el("p", "admin-empty", "لسه مفيش تسجيلات من الفورم.");
+      app.appendChild(list);
+      app.appendChild(empty);
+
+      function fillSel(sel, key, label) {
+        var vals = {};
+        registrations.forEach(function (r) { if (r[key]) vals[r[key]] = 1; });
+        sel.innerHTML = "";
+        var o0 = el("option", "", label + ": الكل"); o0.value = ""; sel.appendChild(o0);
+        Object.keys(vals).sort().forEach(function (k) {
+          var o = el("option", "", k); o.value = k; sel.appendChild(o);
+        });
+      }
+      fillSel(fKind, "kind", "النوع");
+      fillSel(fGov, "governorate", "المحافظة");
+
+      var filtered = [];
+      function apply() {
+        var q = search.value.trim().toLowerCase();
+        filtered = registrations.filter(function (r) {
+          if (fKind.value && r.kind !== fKind.value) return false;
+          if (fGov.value && r.governorate !== fGov.value) return false;
+          if (!q) return true;
+          return ((r.name || "") + " " + (r.phone || "") + " " + (r.markaz || "") + " " + (r.notes || "") + " " + (r.email || "")).toLowerCase().indexOf(q) > -1;
+        });
+        list.innerHTML = "";
+        empty.hidden = filtered.length > 0;
+        filtered.slice(0, shownReg).forEach(function (r) {
+          var card = el("article", "admin-card");
+          var top = el("div", "admin-card__top");
+          top.appendChild(el("strong", "", r.name || "بدون اسم"));
+          top.appendChild(el("span", "admin-badge", r.kind || "تسجيل"));
+          card.appendChild(top);
+
+          var meta = el("div", "admin-card__meta");
+          if (r.phone) {
+            var tel = el("a", "", r.phone);
+            tel.href = "tel:" + r.phone;
+            tel.setAttribute("dir", "ltr");
+            meta.appendChild(tel);
+          }
+          var place = [r.governorate, r.markaz].filter(Boolean).join(" - ");
+          if (place) meta.appendChild(el("span", "", place));
+          card.appendChild(meta);
+
+          var bits = [];
+          if (r.field) bits.push(r.field);
+          if (r.age) bits.push("السن: " + r.age);
+          if (r.gender) bits.push(r.gender);
+          if (r.email) bits.push(r.email);
+          if (bits.length) card.appendChild(el("p", "admin-card__line", bits.join(" · ")));
+          if (r.notes) card.appendChild(el("p", "admin-card__line", r.notes));
+
+          var dt = el("p", "admin-card__date", fmtDate(r.createdAt) + (r.id ? " · رقم " + regRef(r.id) : "") + (r.sheetRow ? " · صف الشيت " + r.sheetRow : ""));
+          card.appendChild(dt);
+
+          var acts = el("div", "admin-card__acts");
+          if (r.phone) {
+            var wa = el("a", "btn btn--ghost btn--sm", "واتساب");
+            wa.href = "https://wa.me/2" + String(r.phone).replace(/[^0-9]/g, "");
+            wa.target = "_blank"; wa.rel = "noopener";
+            acts.appendChild(wa);
+          }
+          if ((r.status || "جديد") !== "تم التواصل") {
+            var done = el("button", "btn btn--ghost btn--sm", "تم التواصل");
+            done.type = "button";
+            done.addEventListener("click", function () {
+              done.disabled = true;
+              fbRef.firestore().collection("malek_registrations").doc(r.id).update({ status: "تم التواصل" })
+                .then(function () { r.status = "تم التواصل"; render(); })
+                .catch(function () { done.disabled = false; });
+            });
+            acts.appendChild(done);
+          }
+          var del = el("button", "btn btn--ghost btn--sm", "حذف");
+          del.type = "button";
+          del.addEventListener("click", function () {
+            if (!window.confirm("تأكيد حذف التسجيل؟")) return;
+            del.disabled = true;
+            fbRef.firestore().collection("malek_registrations").doc(r.id).delete()
+              .then(function () {
+                registrations = registrations.filter(function (x) { return x.id !== r.id; });
+                render();
+              })
+              .catch(function () { del.disabled = false; });
+          });
+          acts.appendChild(del);
+          card.appendChild(acts);
+          list.appendChild(card);
+        });
+        if (filtered.length > shownReg) {
+          var more = el("button", "btn btn--ghost btn--sm", "عرض المزيد (" + (filtered.length - shownReg) + ")");
+          more.type = "button";
+          more.style.marginTop = "10px";
+          more.addEventListener("click", function () { shownReg += 50; apply(); });
+          list.appendChild(more);
+        }
+      }
+      search.addEventListener("input", apply);
+      fKind.addEventListener("change", apply);
+      fGov.addEventListener("change", apply);
+      exp.addEventListener("click", function () { exportRegistrationsCSV(filtered); });
+      apply();
     }
 
     function renderVolunteers() {
@@ -586,6 +928,15 @@
         "malek-volunteers"
       );
     }
+    function exportRegistrationsCSV(data) {
+      csvDownload(
+        ["التاريخ", "رقم التسجيل", "الاسم", "الموبايل", "النوع", "المحافظة", "المركز", "المجال", "السن", "النوع الاجتماعى", "الإيميل", "ملاحظات", "الحالة"],
+        data.map(function (r) {
+          return [fmtDate(r.createdAt), regRef(r.id), r.name, r.phone, r.kind, r.governorate, r.markaz, r.field, r.age, r.gender, r.email, r.notes, r.status || "جديد"];
+        }),
+        "malek-registrations"
+      );
+    }
     function exportStatsCSV(data) {
       csvDownload(
         ["التاريخ", "النوع", "الصفحة/الحدث", "العدد"],
@@ -696,7 +1047,11 @@
         .then(function (snap) {
           messages = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
         }).catch(function () { messages = []; });
-      return Promise.all([p1, p2, p3]);
+      var p4 = db.collection("malek_registrations").orderBy("createdAt", "desc").limit(500).get()
+        .then(function (snap) {
+          registrations = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+        }).catch(function () { registrations = []; });
+      return Promise.all([p1, p2, p3, p4]);
     }
 
     loadSDK().then(function (fb) {
@@ -733,6 +1088,7 @@
     booted = true;
     wireVolunteerForm();
     wireContactForm();
+    wireRegisterForm();
     wireDownloads();
     wireAdmin();
     logPageView();
