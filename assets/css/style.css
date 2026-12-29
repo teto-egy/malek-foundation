@@ -807,3 +807,20 @@ html[data-theme="light"] .check{background:color-mix(in srgb,#f7efdd 70%,transpa
 html[data-theme="light"] .check:has(input:checked){background:rgba(140,104,38,.12);border-color:var(--gold)}
 html[data-theme="light"] .form-card{background:linear-gradient(170deg,#f5edda,#f1e7d0)}
 html[data-theme="light"] .form-status{background:rgba(20,86,58,.10);border-color:rgba(20,86,58,.28)}
+
+/* زر اختيار الصورة — بديل عربي لزرار المتصفح الإنجليزي */
+.filewrap{position:relative;display:inline-block}
+.fileinput{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0;cursor:pointer;margin:0!important;padding:0!important;border:0}
+.filebtn{
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+  padding:12px 20px;border-radius:14px;font-weight:700;font-size:.92rem;
+  border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent);
+  background:color-mix(in srgb,var(--gold) 8%,transparent);color:var(--text);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.filebtn svg{width:17px;height:17px;color:var(--gold)}
+.filebtn:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);transform:translateY(-1px)}
+.filebtn:active{transform:translateY(0)}
+html[data-theme="light"] .filebtn{background:rgba(140,104,38,.10)}
+html[data-theme="light"] .filebtn:hover{background:rgba(140,104,38,.16)}
+[hidden]{display:none!important}
