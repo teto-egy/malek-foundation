@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "malek-foundation",
+    "public": ".",
+    "redirects": [
+      { "source": "/admin", "destination": "/admin.html", "type": 301 },
+      { "source": "/volunteer", "destination": "/volunteer.html", "type": 301 },
+      { "source": "/contact", "destination": "/contact.html", "type": 301 }
+    ]
+  }
+}
