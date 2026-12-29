@@ -163,6 +163,29 @@
     });
   });
 
+
+  /* ===== مشاركة الموقع ===== */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-share]");
+    if (!b) return;
+    var url = location.href.split("#")[0];
+    var title = document.title;
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
+    var done = function () {
+      var old = b.innerHTML;
+      b.textContent = "تم نسخ اللينك";
+      setTimeout(function () { b.innerHTML = old; }, 1800);
+    };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt("انسخ اللينك:", url); });
+    } else {
+      window.prompt("انسخ اللينك:", url);
+    }
+  });
+
   /* ===== سنة الفوتر ===== */
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
