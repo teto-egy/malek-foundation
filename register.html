@@ -285,8 +285,14 @@
 
         <div class="field">
           <label for="reg-photo">صورة شخصية (اختيارى)</label>
-          <input id="reg-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
-          <span class="hint">jpg أو png أو webp، أقصى ٥ ميجا. بتتصغّر تلقائي قبل الحفظ.</span>
+          <div class="filewrap">
+            <span class="filebtn">
+              <svg aria-hidden="true"><use href="#i-check"></use></svg>
+              <span id="reg-photo-name">اختار صورة من الموبايل</span>
+            </span>
+            <input id="reg-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="fileinput" aria-label="اختار صورة شخصية">
+          </div>
+          <span class="hint">صيغة jpg أو png أو webp، وأقصى حجم ٥ ميجا. بتتصغّر تلقائي قبل الحفظ.</span>
           <img id="reg-photo-preview" alt="معاينة الصورة" hidden style="margin-top:12px;width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line)">
         </div>
 
