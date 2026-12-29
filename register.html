@@ -165,6 +165,12 @@
           <span class="hint">اكتب الرقم اللي نقدر نكلمك عليه، ١١ رقم.</span>
         </div>
 
+        <div class="field">
+          <label for="reg-nid">الرقم القومي <span style="color:var(--gold)">*</span></label>
+          <input id="reg-nid" name="nationalId" type="text" required inputmode="numeric" maxlength="14" dir="ltr" placeholder="14 رقم">
+          <span class="hint">١٤ رقم بالظبط، زي اللي في البطاقة.</span>
+        </div>
+
         <div class="reg-2col">
           <div class="field">
             <label for="reg-gov">المحافظة <span style="color:var(--gold)">*</span></label>
@@ -278,6 +284,13 @@
         </div>
 
         <div class="field">
+          <label for="reg-photo">صورة شخصية (اختيارى)</label>
+          <input id="reg-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <span class="hint">jpg أو png أو webp، أقصى ٥ ميجا. بتتصغّر تلقائي قبل الحفظ.</span>
+          <img id="reg-photo-preview" alt="معاينة الصورة" hidden style="margin-top:12px;width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line)">
+        </div>
+
+        <div class="field">
           <label class="check" style="align-items:flex-start">
             <input type="checkbox" id="reg-consent" required>
             <span>أوافق إن مؤسسة مالك تستخدم بياناتى للتواصل معايا بخصوص التسجيل. <span style="color:var(--gold)">*</span></span>
@@ -356,7 +369,6 @@
   </div>
 </footer>
 <script src="assets/js/site.js"></script>
-<script src="db.js" defer></script>
 <script src="db.js" defer></script>
 </body>
 </html>
