@@ -2,6 +2,9 @@
    ملف واحد بيتحمّل في كل الصفحات، وبيلود الـSDK بس في الصفحات اللي محتاجاه. */
 (function () {
   "use strict";
+  /* حماية من التحميل المكرر: بعض الصفحات بتحمّل الملف مرتين، وده كان بيسجل كل حاجة مرتين */
+  if (window.__malekDBBooted) return;
+  window.__malekDBBooted = true;
 
   var CFG = {
     apiKey: "AIzaSyCg6s8Yey29eKsQ1lqnBy21fau50YArzKA",
