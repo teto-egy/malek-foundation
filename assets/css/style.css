@@ -619,3 +619,8 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 .admin-card__acts select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:.85rem}
 .card--quick{min-height:auto;padding:22px}
 .card--quick .card__icon{margin-bottom:14px}
+@media (max-width:560px){
+  .admin-head__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .admin-head__actions .btn{padding:10px 6px;font-size:.85rem;text-align:center}
+  .admin-head{align-items:stretch}
+}
