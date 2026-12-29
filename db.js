@@ -178,6 +178,53 @@
     return String(id || "").replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase();
   }
 
+  function normDigits(v) {
+    var s = String(v || "");
+    s = s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    s = s.replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); });
+    return s.replace(/[^0-9]/g, "");
+  }
+
+  /* الصورة: بتتصغّر في المتصفح قبل الحفظ (أقصى ١٠٠٠ بكسل، جودة ٠.٧٢) */
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return resolve(null);
+      var type = String(file.type || "");
+      if (!/^image\/(jpeg|png|webp)$/.test(type)) {
+        return reject(new Error("نوع الصورة مش مدعوم. اختار صورة jpg أو png أو webp."));
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        return reject(new Error("الصورة أكبر من ٥ ميجا. اختار صورة أصغر."));
+      }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var max = 1000;
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var scale = Math.min(1, max / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement("canvas");
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var data = c.toDataURL("image/jpeg", 0.72);
+          URL.revokeObjectURL(url);
+          resolve({ data: data, type: "image/jpeg", w: cw, h: ch });
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(new Error("مش قادرين نقرأ الصورة. جرّب صورة تانية."));
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("مش قادرين نقرأ الصورة. جرّب صورة تانية."));
+      };
+      img.src = url;
+    });
+  }
+
   function wireRegisterForm() {
     var form = document.getElementById("reg-form");
     if (!form) return;
@@ -219,17 +266,29 @@
     }
     var FALLBACK = (window.SITE && SITE.phoneDisplay) || "+20 111 327 7287";
 
-    function showDone(ref, sheetRow) {
+    function showDone(ref, sheetRow, photoState) {
       form.hidden = true;
       var intro = document.getElementById("reg-intro");
       if (intro) intro.hidden = true;
       if (doneNum) doneNum.textContent = ref ? "#" + ref : "—";
       if (doneNote) {
         doneNote.textContent = "فريق المؤسسة هيكلمك على الموبايل اللي كتبته، عادة خلال يومين عمل." +
-          (sheetRow ? " واتسجل طلبك في سجل المؤسسة برقم " + sheetRow + "." : "");
+          (sheetRow ? " واتسجل طلبك في سجل المؤسسة برقم " + sheetRow + "." : "") +
+          (photoState === "photo-ok" ? " وصورتك اتسجلت مع الطلب." : "") +
+          (photoState === "photo-fail" ? " بس صورتك ما اترفعتش، والتسجيل اتحفظ من غيرها — لو تحب تبعتها تاني كلّمنا على واتساب." : "");
       }
       if (done) done.hidden = false;
       try { done.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+
+    var pIn = form.querySelector("#reg-photo");
+    var pPrev = document.getElementById("reg-photo-preview");
+    if (pIn && pPrev) {
+      pIn.addEventListener("change", function () {
+        var f = pIn.files && pIn.files[0];
+        if (!f) { pPrev.hidden = true; pPrev.removeAttribute("src"); return; }
+        try { pPrev.src = URL.createObjectURL(f); pPrev.hidden = false; } catch (e) {}
+      });
     }
 
     if (again) {
@@ -256,6 +315,7 @@
       var doc = {
         name: String(data.get("name") || "").trim().replace(/\s+/g, " "),
         phone: normPhone(data.get("phone")),
+        nationalId: normDigits(data.get("nationalId")),
         kind: String(data.get("kind") || "").trim(),
         governorate: String(data.get("governorate") || "").trim(),
         markaz: String(data.get("markaz") || "").trim(),
@@ -269,6 +329,7 @@
       };
       if (doc.name.length < 3) { say("اكتب الاسم بالكامل (٣ حروف على الأقل).", true); return; }
       if (!/^01[0-9]{9}$/.test(doc.phone)) { say("رقم الموبايل مش مظبوط، اكتبه ١١ رقم زي 01xxxxxxxxx.", true); return; }
+      if (!/^[0-9]{14}$/.test(doc.nationalId)) { say("الرقم القومي لازم ١٤ رقم بالظبط.", true); return; }
       if (!doc.governorate) { say("اختار المحافظة.", true); return; }
       if (doc.markaz.length < 2) { say("اكتب المركز أو المدينة.", true); return; }
       if (!doc.kind) { say("اختار نوع التسجيل.", true); return; }
@@ -277,20 +338,44 @@
 
       busy(true);
       var wait = Math.max(0, 1200 - (Date.now() - opened));
-      var ref = "", siteOk = false, sheetRow = null;
+      var ref = "", siteOk = false, sheetRow = null, photoOk = false, photoNote = "";
+      var photoInput = form.querySelector("#reg-photo");
+      var photoFile = photoInput && photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
 
-      new Promise(function (res) { setTimeout(res, wait); })
-        .then(function () {
-          return withTimeout(loadSDK().then(function (fb) {
-            doc.createdAt = fb.firestore.FieldValue.serverTimestamp();
-            return fb.firestore().collection("malek_registrations").add(doc);
-          }), 12000);
-        })
+      readPhoto(photoFile)
+        .catch(function (err) { say((err && err.message) || "مش قادرين نقرأ الصورة.", true); return null; })
+        .then(function (photo) {
+          if (photoFile && !photo) { busy(false); return null; }
+          return new Promise(function (res) { setTimeout(res, wait); })
+            .then(function () {
+              return withTimeout(loadSDK().then(function (fb) {
+                doc.createdAt = fb.firestore.FieldValue.serverTimestamp();
+                return fb.firestore().collection("malek_registrations").add(doc);
+              }), 12000);
+            })
         .then(function (res) {
           siteOk = true;
           ref = regRef(res && res.id);
           return (res && res.id) ? res.id : "";
         }, function () { return ""; })
+        .then(function (docId) {
+          if (!photo || !docId) return docId;
+          return withTimeout(loadSDK().then(function (fb) {
+            return fb.firestore().collection("malek_reg_photos").doc(docId).set({
+              data: photo.data, type: photo.type, w: photo.w, h: photo.h,
+              createdAt: fb.firestore.FieldValue.serverTimestamp()
+            });
+          }), 15000).then(function () {
+            photoOk = true;
+            return loadSDK().then(function (fb) {
+              return fb.firestore().collection("malek_registrations").doc(docId)
+                .update({ photoId: docId, photoOk: true });
+            }).then(function () { return docId; }, function () { return docId; });
+          }, function () {
+            photoNote = "الصورة ما اترفعتش";
+            return docId;
+          });
+        })
         .then(function (docId) {
           var p = new URLSearchParams();
           p.append("form", "register");
@@ -303,7 +388,14 @@
           if (doc.age) extra.push("السن: " + doc.age);
           if (doc.gender) extra.push("النوع: " + doc.gender);
           if (doc.email) extra.push("الإيميل: " + doc.email);
-          p.append("message", (doc.notes || "") + (extra.length ? (doc.notes ? " | " : "") + extra.join(" | ") : ""));
+          var extraAll = [];
+          if (doc.nationalId) extraAll.push("الرقم القومي: " + doc.nationalId);
+          extraAll = extraAll.concat(extra);
+          if (photo) extraAll.push("صورة: " + (photoOk ? "موجودة" : "مش مرفوعة"));
+          p.append("message", (doc.notes || "") + (extraAll.length ? (doc.notes ? " | " : "") + extraAll.join(" | ") : ""));
+          var nid = doc.nationalId ? "الرقم القومي: " + doc.nationalId : "";
+          if (nid) p.append("nationalId", doc.nationalId);
+          if (photo) p.append("photo", photoOk ? "موجودة (في لوحة الإدارة)" : "مرفوعة من الفورم - مش متأكدة");
           p.append("ref", ref);
           p.append("kind", doc.kind);
           p.append("governorate", doc.governorate);
@@ -324,7 +416,7 @@
           }
           if (siteOk || sheetRow) {
             logStat("event", "register");
-            showDone(ref, sheetRow);
+            showDone(ref, sheetRow, photoFile ? (photoOk ? "photo-ok" : "photo-fail") : "");
           } else {
             say("معلش، الإرسال ماحصلش. جرّب تاني، أو كلّمنا على واتساب " + FALLBACK + ".", true);
           }
@@ -333,6 +425,7 @@
           say("معلش، الإرسال ماحصلش. جرّب تاني، أو كلّمنا على واتساب " + FALLBACK + ".", true);
         })
         .then(function () { busy(false); });
+        });
     });
   }
 
@@ -660,6 +753,7 @@
           card.appendChild(meta);
 
           var bits = [];
+          if (r.nationalId) bits.push("الرقم القومي: " + r.nationalId);
           if (r.field) bits.push(r.field);
           if (r.age) bits.push("السن: " + r.age);
           if (r.gender) bits.push(r.gender);
@@ -671,6 +765,26 @@
           card.appendChild(dt);
 
           var acts = el("div", "admin-card__acts");
+          if (r.photoId) {
+            var pb = el("button", "btn btn--ghost btn--sm", "عرض الصورة");
+            pb.type = "button";
+            pb.addEventListener("click", function () {
+              pb.disabled = true; pb.textContent = "بيحمّل...";
+              fbRef.firestore().collection("malek_reg_photos").doc(r.photoId).get()
+                .then(function (d) {
+                  var pv = d && d.exists ? d.data() : null;
+                  if (!pv || !pv.data) { pb.textContent = "مفيش صورة"; return; }
+                  var im = document.createElement("img");
+                  im.src = pv.data;
+                  im.alt = "صورة " + (r.name || "");
+                  im.style.cssText = "margin-top:12px;width:130px;height:130px;object-fit:cover;border-radius:14px;border:1px solid var(--line)";
+                  card.appendChild(im);
+                  pb.remove();
+                })
+                .catch(function () { pb.textContent = "تعذر تحميل الصورة"; pb.disabled = false; });
+            });
+            acts.appendChild(pb);
+          }
           if (r.phone) {
             var wa = el("a", "btn btn--ghost btn--sm", "واتساب");
             wa.href = "https://wa.me/2" + String(r.phone).replace(/[^0-9]/g, "");
@@ -933,9 +1047,9 @@
     }
     function exportRegistrationsCSV(data) {
       csvDownload(
-        ["التاريخ", "رقم التسجيل", "الاسم", "الموبايل", "النوع", "المحافظة", "المركز", "المجال", "السن", "النوع الاجتماعى", "الإيميل", "ملاحظات", "الحالة"],
+        ["التاريخ", "رقم التسجيل", "الاسم", "الموبايل", "الرقم القومي", "النوع", "المحافظة", "المركز", "المجال", "السن", "النوع الاجتماعى", "الإيميل", "ملاحظات", "صورة", "الحالة"],
         data.map(function (r) {
-          return [fmtDate(r.createdAt), regRef(r.id), r.name, r.phone, r.kind, r.governorate, r.markaz, r.field, r.age, r.gender, r.email, r.notes, r.status || "جديد"];
+          return [fmtDate(r.createdAt), regRef(r.id), r.name, r.phone, r.nationalId, r.kind, r.governorate, r.markaz, r.field, r.age, r.gender, r.email, r.notes, r.photoId ? "موجودة" : "لا", r.status || "جديد"];
         }),
         "malek-registrations"
       );
