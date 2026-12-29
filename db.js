@@ -594,54 +594,105 @@
       );
     }
 
-    loginForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (!loginForm.reportValidity()) return;
-      var email = loginForm.querySelector("#ad-email").value.trim();
-      var pass = loginForm.querySelector("#ad-pass").value;
-      var btn = loginForm.querySelector("[type=submit]");
-      btn.disabled = true;
-      say("بنتحقق...");
-      loadSDK().then(function (fb) {
-        fbRef = fb;
-        return fb.auth().signInWithEmailAndPassword(email, pass);
-      }).then(function () {
-        say("");
-      }).catch(function (err) {
-        var code = (err && err.code) || "";
-        if (code.indexOf("wrong-password") > -1 || code.indexOf("invalid-credential") > -1 || code.indexOf("user-not-found") > -1) {
-          say("الإيميل أو كلمة السر غلط.", true);
-        } else if (code.indexOf("too-many-requests") > -1) {
-          say("محاولات كتير. استنى شوية وجرّب تاني.", true);
-        } else if (code.indexOf("network") > -1) {
-          say("مشكلة في الاتصال. جرّب تاني.", true);
-        } else {
-          say("الدخول ماحصلش. جرّب تاني.", true);
-        }
-      }).then(function () { btn.disabled = false; });
-    });
+    var ADMIN_EMAIL = "mahmoudtlahy+malek@gmail.com";
 
-    function loadData() {
-      var db = fbRef.firestore();
-      var p1 = db.collection("malek_volunteers").orderBy("createdAt", "desc").limit(500).get()
-        .then(function (snap) {
-          volunteers = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
-        }).catch(function () { volunteers = []; });
-      var p2 = db.collection("malek_stats").orderBy("date", "desc").limit(4000).get()
-        .then(function (snap) {
-          stats = snap.docs.map(function (d) { return d.data(); });
-        }).catch(function () { stats = []; });
-      var p3 = db.collection("malek_messages").orderBy("createdAt", "desc").limit(300).get()
-        .then(function (snap) {
-          messages = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
-        }).catch(function () { messages = []; });
-      return Promise.all([p1, p2, p3]);
+    function setStatus(node, msg, isErr) {
+      if (!node) return;
+      node.textContent = msg || "";
+      node.classList.toggle("is-error", !!isErr);
+      if (msg) node.classList.add("is-visible");
+    }
+
+    function showLoginForm(msg) {
+      card.innerHTML =
+        '<h2 style="font-size:1.4rem;margin-bottom:6px">تسجيل الدخول</h2>' +
+        '<p class="muted" style="margin-bottom:20px;font-size:.9rem">ادخل بكلمة سر الإدارة.</p>' +
+        '<form id="ad-form" novalidate>' +
+        '<div class="field"><label for="ad-email">الإيميل</label><input id="ad-email" type="email" dir="ltr" value="' + ADMIN_EMAIL + '" readonly></div>' +
+        '<div class="field"><label for="ad-pass">كلمة السر</label><input id="ad-pass" type="password" dir="ltr" autocomplete="current-password"></div>' +
+        '<button class="btn" type="submit" style="width:100%">دخول</button>' +
+        '<div class="form-status" data-status role="status" aria-live="polite"></div>' +
+        '</form>';
+      var form = card.querySelector("#ad-form");
+      var st = form.querySelector("[data-status]");
+      if (msg) setStatus(st, msg, true);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pass = form.querySelector("#ad-pass").value;
+        if (!pass) { setStatus(st, "اكتب كلمة السر الأول.", true); return; }
+        var btn = form.querySelector("[type=submit]");
+        btn.disabled = true;
+        setStatus(st, "بنتحقق...");
+        loadSDK().then(function (fb) {
+          return fb.auth().signInWithEmailAndPassword(ADMIN_EMAIL, pass);
+        }).then(function () {
+          setStatus(st, "");
+        }).catch(function (err) {
+          var c = (err && err.code) || "";
+          if (c.indexOf("wrong-password") > -1 || c.indexOf("invalid-credential") > -1 || c.indexOf("user-not-found") > -1) {
+            setStatus(st, "كلمة السر غلط. جرّب تاني.", true);
+          } else if (c.indexOf("too-many-requests") > -1) {
+            setStatus(st, "محاولات كتير. استنى شوية وجرّب تاني.", true);
+          } else {
+            setStatus(st, "الدخول ماحصلش. جرّب تاني.", true);
+          }
+        }).then(function () { btn.disabled = false; });
+      });
+    }
+
+    function showSetupForm(msg) {
+      card.innerHTML =
+        '<h2 style="font-size:1.4rem;margin-bottom:6px">أول دخول — اعمل كلمة سر الإدارة</h2>' +
+        '<p class="muted" style="margin-bottom:20px;font-size:.9rem">مرة واحدة بس. كلمة السر بتتخزن مشفّرة ومحدش يقدر يشوفها — ولا احنا.</p>' +
+        '<form id="ad-form" novalidate>' +
+        '<div class="field"><label for="ad-email">الإيميل</label><input id="ad-email" type="email" dir="ltr" value="' + ADMIN_EMAIL + '" readonly></div>' +
+        '<div class="field"><label for="ad-pass">كلمة السر</label><input id="ad-pass" type="password" dir="ltr" autocomplete="new-password"></div>' +
+        '<div class="field"><label for="ad-pass2">تأكيد كلمة السر</label><input id="ad-pass2" type="password" dir="ltr" autocomplete="new-password"></div>' +
+        '<button class="btn" type="submit" style="width:100%">احفظ وادخل</button>' +
+        '<div class="form-status" data-status role="status" aria-live="polite"></div>' +
+        '</form>';
+      var form = card.querySelector("#ad-form");
+      var st = form.querySelector("[data-status]");
+      if (msg) setStatus(st, msg, true);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var p1 = form.querySelector("#ad-pass").value;
+        var p2 = form.querySelector("#ad-pass2").value;
+        if (p1.length < 8) { setStatus(st, "كلمة السر لازم ٨ حروف أو أكتر.", true); return; }
+        if (p1 !== p2) { setStatus(st, "كلمتين السر مش متطابقتين.", true); return; }
+        var btn = form.querySelector("[type=submit]");
+        btn.disabled = true;
+        setStatus(st, "بنحفظ...");
+        loadSDK().then(function (fb) {
+          fbRef = fb;
+          return fb.auth().createUserWithEmailAndPassword(ADMIN_EMAIL, p1);
+        }).then(function () {
+          return fbRef.firestore().collection("malek_settings").doc("admin").set({
+            email: ADMIN_EMAIL,
+            configuredAt: fbRef.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }).then(function () {
+          setStatus(st, "");
+        }).catch(function (err) {
+          var c = (err && err.code) || "";
+          if (c.indexOf("email-already-in-use") > -1) { showLoginForm("الحساب موجود بالفعل — ادخل بكلمة السر."); return; }
+          if (c.indexOf("weak-password") > -1) { setStatus(st, "كلمة السر ضعيفة. جرّب واحدة أقوى.", true); return; }
+          setStatus(st, "الحفظ ماحصلش. جرّب تاني.", true);
+        }).then(function () { btn.disabled = false; });
+      });
     }
 
     loadSDK().then(function (fb) {
       fbRef = fb;
       fb.auth().onAuthStateChanged(function (user) {
-        if (!user) { card.hidden = false; app.hidden = true; return; }
+        if (!user) {
+          card.hidden = false;
+          app.hidden = true;
+          fb.firestore().collection("malek_settings").doc("admin").get()
+            .then(function (d) { if (d.exists) showLoginForm(); else showSetupForm(); })
+            .catch(function () { showLoginForm(); });
+          return;
+        }
         card.hidden = true;
         app.hidden = false;
         app.innerHTML = "";
@@ -649,7 +700,7 @@
         loadData().then(function () { render(); });
       });
     }).catch(function () {
-      say("تعذر تحميل مكتبة الدخول. اتأكد من الاتصال بالإنترنت.", true);
+      card.innerHTML = '<p class="admin-empty">تعذر تحميل مكتبة الدخول. اتأكد من الاتصال بالإنترنت.</p>';
     });
   }
 
