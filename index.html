@@ -510,6 +510,94 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
   .hero .btn-row .btn{width:100%}
 }
 
+/* ---------- أعضاء ومجلس الأمناء ---------- */
+.members-grid{gap:22px}
+.member{
+  display:flex;flex-direction:column;border-radius:22px;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+  transition:transform .3s ease,box-shadow .3s ease;
+}
+.member:hover{transform:translateY(-3px)}
+.member__photo{
+  position:relative;aspect-ratio:4/3;max-height:240px;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 50% 20%,rgba(217,182,74,.22),transparent 60%),var(--bg-3);
+  color:var(--gold-deep);border-bottom:1px solid var(--line-soft);
+}
+.member__photo svg{width:64px;height:64px;opacity:.5}
+.member__ph{position:absolute;bottom:12px;font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.member__body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}
+.member__name{font-size:1.08rem;margin:0}
+.member__role{font-size:.86rem;color:var(--gold-deep);font-weight:600;margin:0}
+.member__bio{font-size:.86rem;color:var(--muted);line-height:1.85;margin:4px 0 8px}
+
+/* ---------- عدادات ---------- */
+.counters{gap:18px}
+.counter{
+  text-align:center;padding:26px 16px;border-radius:20px;background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.counter__num{display:block;font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.4rem);color:var(--gold);line-height:1.1}
+.counter__label{display:block;margin-top:8px;font-size:.86rem;color:var(--muted)}
+
+/* ---------- الأخبار ---------- */
+.news-card{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.news-card__media{aspect-ratio:16/9;display:grid;place-items:center;background:var(--bg-3);color:var(--gold-deep);border-bottom:1px solid var(--line-soft)}
+.news-card__media svg{width:44px;height:44px;opacity:.55}
+.news-card__body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.news-card__date{font-size:.76rem;color:var(--gold-deep);font-weight:600}
+.news-card__body h3{font-size:1.05rem;margin:0}
+.news-card__body p{font-size:.86rem;color:var(--muted);line-height:1.8;margin:0}
+
+/* ---------- معرض الصور ---------- */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gallery__item{
+  position:relative;margin:0;aspect-ratio:4/3;border-radius:20px;overflow:hidden;
+  display:grid;place-items:center;background:var(--bg-3);border:1px solid var(--line);color:var(--gold-deep);
+}
+.gallery__item svg{width:42px;height:42px;opacity:.45}
+.gallery__item figcaption{position:absolute;bottom:10px;font-size:.74rem;color:var(--muted)}
+
+/* ---------- الشراكات ---------- */
+.partner{
+  display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px;
+  border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);text-align:center;
+}
+.partner__logo{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--bg-3);color:var(--gold-deep)}
+.partner__logo svg{width:30px;height:30px}
+.partner p{margin:0;font-size:.92rem;font-weight:600}
+
+/* ---------- الأسئلة الشائعة ---------- */
+.wrap--narrow{max-width:860px}
+.faq{
+  border:1px solid var(--line);border-radius:18px;background:var(--surface);
+  margin-bottom:12px;overflow:hidden;
+}
+.faq summary{
+  cursor:pointer;list-style:none;padding:18px 20px;font-weight:600;font-size:1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-size:1.3rem;line-height:1}
+.faq[open] summary::after{content:"−"}
+.faq__body{padding:0 20px 18px;color:var(--muted);font-size:.9rem;line-height:1.9}
+
+/* ---------- بطاقات الملفات ---------- */
+.file-card{
+  display:flex;gap:16px;padding:20px;border-radius:20px;background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow);align-items:flex-start;
+}
+.file-card__icon{
+  width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;
+  background:var(--bg-3);color:var(--gold-deep);
+}
+.file-card__body h3{font-size:1rem;margin:0 0 4px}
+.file-card__meta{font-size:.8rem;color:var(--muted);margin:0 0 12px}
+.file-card__actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+@media (max-width:720px){
+  .gallery{grid-template-columns:repeat(2,1fr)}
+}
+
 </style>
 
 </head>
@@ -565,7 +653,7 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
         <span class="brand__sub">للتنمية والأعمال الخيرية · سوهاج</span>
       </span>
     </a>
-    <nav class="nav" aria-label="القائمة الرئيسية"><a href="#/home" aria-current="page">الرئيسية</a><a href="#/about">عن المؤسسة</a><a href="#/fields">مجالات العمل</a><a href="#/projects">المشاريع</a><a href="#/volunteer">التطوع</a><a href="#/transparency">الشفافية</a><a href="#/contact">اتصل بنا</a></nav>
+    <nav class="nav" aria-label="القائمة الرئيسية"><a href="#/home" aria-current="page">الرئيسية</a><a href="#/about">عن المؤسسة</a><a href="#/members">مجلس الأمناء</a><a href="#/fields">مجالات العمل</a><a href="#/projects">المشاريع</a><a href="#/volunteer">التطوع</a><a href="#/transparency">الشفافية</a><a href="#/contact">اتصل بنا</a></nav>
     <div class="header-tools">
       <button class="icon-btn theme-toggle" data-theme-toggle type="button" aria-pressed="false" aria-label="تبديل الوضع">
         <svg class="sun" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"></use></svg>
@@ -584,7 +672,7 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     </span>
     <button class="icon-btn" data-drawer-close type="button" aria-label="قفل القائمة"><svg class="" aria-hidden="true"><use href="#i-close"></use></svg></button>
   </div>
-  <nav aria-label="قائمة الموبايل"><a href="#/home" aria-current="page">الرئيسية<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/about">عن المؤسسة<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/fields">مجالات العمل<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/projects">المشاريع<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/volunteer">التطوع<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/transparency">الشفافية<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/contact">اتصل بنا<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a></nav>
+  <nav aria-label="قائمة الموبايل"><a href="#/home" aria-current="page">الرئيسية<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/about">عن المؤسسة<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/members">مجلس الأمناء<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/fields">مجالات العمل<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/projects">المشاريع<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/volunteer">التطوع<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/transparency">الشفافية<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="#/contact">اتصل بنا<svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a></nav>
   <a class="btn" href="#/volunteer">تطوّع معنا</a>
   <div class="drawer__foot">مشهرة برقم 1947 لسنة 2026<br>شارع خلف مستشفى الجامعة – سوهاج</div>
 </div>
@@ -711,6 +799,18 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 
 <section class="section">
   <div class="wrap">
+    <div class="section-head center"><span class="kicker">المؤسسة في أرقام</span><h2>أرقام تُحدَّث من لوحة الإدارة</h2><p>بنعرض الأرقام الرسمية فقط — وأول ما تعتمد المؤسسة بياناتها هتظهر هنا.</p></div>
+    <div class="grid grid--4 counters">
+      <div class="counter reveal"><span class="counter__num" data-counter="projects">—</span><span class="counter__label">مشروع وبرنامج</span></div>
+      <div class="counter reveal"><span class="counter__num" data-counter="volunteers">—</span><span class="counter__label">متطوع مسجل</span></div>
+      <div class="counter reveal"><span class="counter__num" data-counter="beneficiaries">—</span><span class="counter__label">مستفيد</span></div>
+      <div class="counter reveal"><span class="counter__num" data-counter="years">—</span><span class="counter__label">سنوات عمل</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
     <div class="cta reveal">
       <span class="kicker" style="justify-content:center">شارك في الخير</span>
       <h2>وقتك ومهارتك بيفرقوا</h2>
@@ -790,6 +890,124 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
         </dl>
         <div class="btn-row" style="margin-top:22px"><a class="btn btn--ghost" href="#/transparency">تقارير الشفافية <svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a></div>
       </div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="route" id="route-members" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>مجلس الأمناء والأعضاء</span></div>
+    <h1>مجلس الأمناء والأعضاء</h1>
+    <p>مجلس أمناء المؤسسة 5 أعضاء وفق وثيقة القيد، وبيتولّى الإشراف على البرامج والمشروعات والموارد.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="kicker">مجلس الأمناء</span>
+      <h2>اللي بيديروا المؤسسة</h2>
+      <p>الأسماء والصور هتتضاف أول ما توصل من المؤسسة — الشكل جاهز ومكتمل.</p>
+    </div>
+    <div class="grid grid--3 members-grid">
+      <article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">رئيس مجلس الأمناء</h3>
+        <p class="member__role">الرئيس</p>
+        <p class="member__bio">نبذة قصيرة: خبرة الرئيس ودوره في تأسيس المؤسسة وإدارة مجلس الأمناء.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">نائب رئيس مجلس الأمناء</h3>
+        <p class="member__role">نائب الرئيس</p>
+        <p class="member__bio">نبذة قصيرة: مهام النيابة ومتابعة البرامج والمشروعات.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">أمين الصندوق</h3>
+        <p class="member__role">أمين الصندوق</p>
+        <p class="member__bio">نبذة قصيرة: الإشراف المالي وإعداد التقارير والقوائم المالية.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">عضو مجلس أمناء</h3>
+        <p class="member__role">عضو</p>
+        <p class="member__bio">نبذة قصيرة: المجال الذي يخدمه العضو داخل المجلس.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">عضو مجلس أمناء</h3>
+        <p class="member__role">عضو</p>
+        <p class="member__bio">نبذة قصيرة: المجال الذي يخدمه العضو داخل المجلس.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="kicker">الأعضاء</span>
+      <h2>أعضاء المؤسسة</h2>
+      <p>الأعضاء العاملون والمتطوعون القائمون على تنفيذ الأنشطة.</p>
+    </div>
+    <div class="grid grid--3 members-grid">
+      <article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">اسم العضو</h3>
+        <p class="member__role">صفة العضو</p>
+        <p class="member__bio">نبذة قصيرة: الدور والمجال داخل المؤسسة.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">اسم العضو</h3>
+        <p class="member__role">صفة العضو</p>
+        <p class="member__bio">نبذة قصيرة: الدور والمجال داخل المؤسسة.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">اسم العضو</h3>
+        <p class="member__role">صفة العضو</p>
+        <p class="member__bio">نبذة قصيرة: الدور والمجال داخل المؤسسة.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article><article class="member reveal">
+      <div class="member__photo"><svg class="" aria-hidden="true"><use href="#i-users"></use></svg><span class="member__ph">صورة</span></div>
+      <div class="member__body">
+        <h3 class="member__name">اسم العضو</h3>
+        <p class="member__role">صفة العضو</p>
+        <p class="member__bio">نبذة قصيرة: الدور والمجال داخل المؤسسة.</p>
+        <span class="tag tag--soft">محتاج بيانات</span>
+      </div>
+    </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta reveal">
+      <span class="kicker">بيانات ناقصة</span>
+      <h2>مكان الأسماء والصور جاهز</h2>
+      <p>الصفحة متظبطة بالكامل، وناقصها بس أسماء مجلس الأمناء والأعضاء وصفاتهم ونبذة قصيرة لكل واحد وصورة لو متاحة. أول ما توصل البيانات بتتضاف من لوحة الإدارة أو من الملف مباشرة.</p>
+      <div class="btn-row"><a class="btn" href="#/contact"><svg class="" aria-hidden="true"><use href="#i-mail"></use></svg> ابعت البيانات</a></div>
     </div>
   </div>
 </section>
@@ -909,6 +1127,50 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
         <a class="btn" href="#/contact">ابعتلنا <svg class="" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
         <a class="btn btn--ghost" href="#/volunteer">سجّل كمتطوع</a>
       </div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="route" id="route-beneficiaries" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>المستفيدون</span></div>
+    <h1>المستفيدون</h1>
+    <p>الفئات اللي بتخدمها المؤسسة، وإزاي الأسرة أو الفرد يقدر يطلب المساعدة.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="grid grid--3">
+      <article class="card reveal"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-family"></use></svg></div><h3>الأسر الأكثر احتياجًا</h3><p>دعم غذائي وعيني ومساعدات طارئة للأسر الأولى بالرعاية.</p></article><article class="card reveal"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-baby"></use></svg></div><h3>الأيتام والطفولة</h3><p>كفالة ورعاية تعليمية وصحية للأيتام والأطفال.</p></article><article class="card reveal"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-cap"></use></svg></div><h3>الطلاب والتفوق الدراسي</h3><p>مساعدات تعليمية وأدوات دراسية ومتابعة للمتفوقين.</p></article><article class="card reveal"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-health"></use></svg></div><h3>المرضى والرعاية الصحية</h3><p>مساهمة في تكاليف العلاج والفحوصات والأجهزة.</p></article><article class="card reveal"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-elder"></use></svg></div><h3>كبار السن</h3><p>رعاية وزيارات ودعم للأسر اللي فيها مسنّين.</p></article><article class="card reveal"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-tools"></use></svg></div><h3>التنمية الاقتصادية</h3><p>تدريب وتأهيل ومشروعات صغيرة للأسر المنتجة.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head center"><span class="kicker">أرقام المستفيدين</span><h2>تُحدَّث من لوحة الإدارة</h2>
+    <p>مفيش أرقام معلنة لحد ما المؤسسة تعتمد بياناتها الرسمية.</p></div>
+    <div class="grid grid--4 counters">
+      <div class="counter reveal"><span class="counter__num" data-counter="families">—</span><span class="counter__label">أسر مستفيدة</span></div><div class="counter reveal"><span class="counter__num" data-counter="orphans">—</span><span class="counter__label">أيتام مكفولون</span></div><div class="counter reveal"><span class="counter__num" data-counter="students">—</span><span class="counter__label">طلاب مدعومون</span></div><div class="counter reveal"><span class="counter__num" data-counter="cases">—</span><span class="counter__label">حالات علاج</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split">
+      <div class="split__body reveal">
+        <span class="kicker">طلب مساعدة</span>
+        <h2>إزاي أطلب مساعدة؟</h2>
+        <p class="lead" style="margin-top:14px">ابعتلنا بيانات الحالة (الاسم، المنطقة، نوع المساعدة المطلوبة) من صفحة اتصل بنا أو على واتساب، وفريق المؤسسة بيراجع الطلبات وبيتواصل مع الحالات المستحقة.</p>
+        <div class="btn-row" style="margin-top:22px">
+          <a class="btn" href="#/contact"><svg class="" aria-hidden="true"><use href="#i-mail"></use></svg> ابعت طلب</a>
+          <a class="btn btn--ghost" data-wa="السلام عليكم، عايز أستفسر عن طلب مساعدة"><svg class="" aria-hidden="true"><use href="#i-whatsapp"></use></svg> واتساب</a>
+        </div>
+      </div>
+      <div class="split__media reveal"><div class="card"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-shield"></use></svg></div><h3>الخصوصية أولًا</h3><p>بيانات الحالات بتتعامل بسرية تامة، ومابتُنشرش أسماء المستفيدين على الموقع.</p></div></div>
     </div>
   </div>
 </section>
@@ -1060,6 +1322,112 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
   </div>
 </section>
 </div>
+<div class="route" id="route-documents" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>الوثائق والتقارير</span></div>
+    <h1>الوثائق والتقارير</h1>
+    <p>تقارير المؤسسة ووثائقها الرسمية للاطلاع والتحميل.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <div class="grid grid--3">
+    <article class="file-card reveal"><div class="file-card__icon"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="file-card__body"><h3>التقرير السنوي</h3><p class="file-card__meta">PDF · ملف PDF</p><div class="file-card__actions"><span class="btn btn--ghost btn--sm" aria-disabled="true"><svg class="" aria-hidden="true"><use href="#i-download"></use></svg> تحميل</span><span class="tag tag--soft">قريبًا</span></div></div></article><article class="file-card reveal"><div class="file-card__icon"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="file-card__body"><h3>القوائم المالية</h3><p class="file-card__meta">PDF · ملف PDF</p><div class="file-card__actions"><span class="btn btn--ghost btn--sm" aria-disabled="true"><svg class="" aria-hidden="true"><use href="#i-download"></use></svg> تحميل</span><span class="tag tag--soft">قريبًا</span></div></div></article><article class="file-card reveal"><div class="file-card__icon"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="file-card__body"><h3>تقرير الأنشطة والمشاريع</h3><p class="file-card__meta">PDF · ملف PDF</p><div class="file-card__actions"><span class="btn btn--ghost btn--sm" aria-disabled="true"><svg class="" aria-hidden="true"><use href="#i-download"></use></svg> تحميل</span><span class="tag tag--soft">قريبًا</span></div></div></article><article class="file-card reveal"><div class="file-card__icon"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="file-card__body"><h3>محضر الجمعية العمومية</h3><p class="file-card__meta">PDF · ملف PDF</p><div class="file-card__actions"><span class="btn btn--ghost btn--sm" aria-disabled="true"><svg class="" aria-hidden="true"><use href="#i-download"></use></svg> تحميل</span><span class="tag tag--soft">قريبًا</span></div></div></article><article class="file-card reveal"><div class="file-card__icon"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="file-card__body"><h3>وثيقة القيد</h3><p class="file-card__meta">PDF · ملف PDF</p><div class="file-card__actions"><span class="btn btn--ghost btn--sm" aria-disabled="true"><svg class="" aria-hidden="true"><use href="#i-download"></use></svg> تحميل</span><span class="tag tag--soft">قريبًا</span></div></div></article><article class="file-card reveal"><div class="file-card__icon"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="file-card__body"><h3>النظام الأساسي</h3><p class="file-card__meta">PDF · ملف PDF</p><div class="file-card__actions"><span class="btn btn--ghost btn--sm" aria-disabled="true"><svg class="" aria-hidden="true"><use href="#i-download"></use></svg> تحميل</span><span class="tag tag--soft">قريبًا</span></div></div></article>
+  </div>
+  <p class="muted" style="margin-top:26px;text-align:center">مكان الملفات جاهز — أول ما تبعت الملفات بتترفع وتظهر بأسمائها وأحجامها وأزرار التحميل.</p>
+</div></section>
+</div>
+<div class="route" id="route-news" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>الأخبار والفعاليات</span></div>
+    <h1>الأخبار والفعاليات</h1>
+    <p>آخر أنشطة المؤسسة والفعاليات القادمة.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <div class="grid grid--3">
+    <article class="news-card reveal"><div class="news-card__media"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="news-card__body"><span class="news-card__date">التاريخ هيظهر هنا</span><h3>خبر أو فعالية قادمة</h3><p>وصف قصير للخبر أو الفعالية في سطرين.</p><span class="tag tag--soft">محتاج بيانات</span></div></article><article class="news-card reveal"><div class="news-card__media"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="news-card__body"><span class="news-card__date">التاريخ هيظهر هنا</span><h3>خبر أو فعالية قادمة</h3><p>وصف قصير للخبر أو الفعالية في سطرين.</p><span class="tag tag--soft">محتاج بيانات</span></div></article><article class="news-card reveal"><div class="news-card__media"><svg class="" aria-hidden="true"><use href="#i-doc"></use></svg></div><div class="news-card__body"><span class="news-card__date">التاريخ هيظهر هنا</span><h3>خبر أو فعالية قادمة</h3><p>وصف قصير للخبر أو الفعالية في سطرين.</p><span class="tag tag--soft">محتاج بيانات</span></div></article>
+  </div>
+  <p class="muted" style="margin-top:26px;text-align:center">مكان الأخبار جاهز — أول ما تبعت الأخبار والصور بتتضاف من لوحة الإدارة.</p>
+</div></section>
+</div>
+<div class="route" id="route-gallery" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>معرض الصور</span></div>
+    <h1>معرض الصور</h1>
+    <p>صور من أنشطة المؤسسة والفعاليات والزيارات الميدانية.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <div class="gallery">
+    <figure class="gallery__item reveal"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg><figcaption>صورة من الأنشطة</figcaption></figure><figure class="gallery__item reveal"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg><figcaption>صورة من الأنشطة</figcaption></figure><figure class="gallery__item reveal"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg><figcaption>صورة من الأنشطة</figcaption></figure><figure class="gallery__item reveal"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg><figcaption>صورة من الأنشطة</figcaption></figure><figure class="gallery__item reveal"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg><figcaption>صورة من الأنشطة</figcaption></figure><figure class="gallery__item reveal"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg><figcaption>صورة من الأنشطة</figcaption></figure>
+  </div>
+  <p class="muted" style="margin-top:26px;text-align:center">المعرض جاهز لاستقبال صور المؤسسة — تتضاف من لوحة الإدارة.</p>
+</div></section>
+</div>
+<div class="route" id="route-partners" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>الشراكات</span></div>
+    <h1>الشراكات</h1>
+    <p>المؤسسة بتشتغل مع جهات ومؤسسات تشاركها نفس الهدف.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <div class="grid grid--4">
+    <div class="partner reveal"><div class="partner__logo"><svg class="" aria-hidden="true"><use href="#i-hands"></use></svg></div><p>اسم الشريك</p><span class="tag tag--soft">محتاج بيانات</span></div><div class="partner reveal"><div class="partner__logo"><svg class="" aria-hidden="true"><use href="#i-hands"></use></svg></div><p>اسم الشريك</p><span class="tag tag--soft">محتاج بيانات</span></div><div class="partner reveal"><div class="partner__logo"><svg class="" aria-hidden="true"><use href="#i-hands"></use></svg></div><p>اسم الشريك</p><span class="tag tag--soft">محتاج بيانات</span></div><div class="partner reveal"><div class="partner__logo"><svg class="" aria-hidden="true"><use href="#i-hands"></use></svg></div><p>اسم الشريك</p><span class="tag tag--soft">محتاج بيانات</span></div>
+  </div>
+  <div class="cta" style="margin-top:40px">
+    <span class="kicker">شراكة</span><h2>عايز تشارك مع المؤسسة؟</h2>
+    <p>ابعتلنا مقترح الشراكة ونوع الدعم (عيني، خدمي، تدريبي) وفريق المؤسسة هيتواصل معاك.</p>
+    <div class="btn-row"><a class="btn" href="#/contact"><svg class="" aria-hidden="true"><use href="#i-mail"></use></svg> كلّمنا</a></div>
+  </div>
+</div></section>
+</div>
+<div class="route" id="route-faq" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>الأسئلة الشائعة</span></div>
+    <h1>الأسئلة الشائعة</h1>
+    <p>أكتر الأسئلة اللي بتوصلنا عن المؤسسة والتطوع والمساعدة.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap wrap--narrow">
+  <details class="faq reveal"><summary>هل المؤسسة مرخّصة رسميًا؟</summary><div class="faq__body"><p>أيوه، المؤسسة مقيدة بمديرية التضامن الاجتماعى بسوهاج برقم 1947 لسنة 2026، وبتخضع لإشراف الجهة الإدارية المختصة وفق قانون الجمعيات الأهلية رقم 149 لسنة 2019.</p></div></details><details class="faq reveal"><summary>إزاي أتطوّع مع المؤسسة؟</summary><div class="faq__body"><p>سجّل بياناتك من صفحة التطوع، وفريق المؤسسة هيتواصل معاك حسب المجال والمواعيد المناسبة.</p></div></details><details class="faq reveal"><summary>هل يمكن التبرع دلوقتي؟</summary><div class="faq__body"><p>طرق التبرع الرسمية لسه بتتجهّز، ومفيش أي أرقام حسابات أو محافظ معلنة على الموقع لحد ما تعتمد المؤسسة بياناتها الرسمية.</p></div></details><details class="faq reveal"><summary>فين مقر المؤسسة؟</summary><div class="faq__body"><p>شارع خلف مستشفى الجامعة – سوهاج، ومحافظة سوهاج، وجهة الإشراف إدارة سوهاج للتضامن الاجتماعى.</p></div></details><details class="faq reveal"><summary>إزاي أطلب مساعدة؟</summary><div class="faq__body"><p>ابعت بيانات الحالة من صفحة اتصل بنا أو على واتساب، وفريق المؤسسة بيراجع الطلبات ويتواصل مع الحالات المستحقة.</p></div></details><details class="faq reveal"><summary>هل فيه اجتماعات داخلية؟</summary><div class="faq__body"><p>أيوه، فيه صفحة اجتماعات فيها لينك الاجتماع الداخلي للفريق والمتطوعين، واللينك بيتغيّر من لوحة الإدارة.</p></div></details><details class="faq reveal"><summary>هل بياناتي محفوظة؟</summary><div class="faq__body"><p>بيانات المتطوعين بتُستخدم للتواصل بخصوص التطوع فقط، وبيانات الحالات بتتعامل بسرية تامة.</p></div></details>
+</div></section>
+</div>
+<div class="route" id="route-meetings" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>الاجتماعات</span></div>
+    <h1>الاجتماعات</h1>
+    <p>غرفة الاجتماعات الداخلية لمجلس الأمناء والفريق والمتطوعين.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <div class="split">
+    <div class="split__body reveal">
+      <span class="kicker">اجتماع داخلي</span>
+      <h2>ادخل الاجتماع</h2>
+      <p class="lead" style="margin-top:14px">اللينك ده مخصص للاجتماعات الداخلية للمؤسسة (مجلس الأمناء، الفريق، ولجان المتطوعين). مش اجتماع عام، ومحتاج تدخل في الميعاد المتفق عليه.</p>
+      <div class="btn-row" style="margin-top:22px">
+        <a class="btn" data-meeting href="https://meet.jit.si/malek-sohag-9f3k2q7x" target="_blank" rel="noopener"><svg class="" aria-hidden="true"><use href="#i-globe"></use></svg> ادخل الاجتماع</a>
+      </div>
+      <p class="muted" style="margin-top:16px;font-size:.86rem">اللينك: <span dir="ltr" data-meeting-text>https://meet.jit.si/malek-sohag-9f3k2q7x</span></p>
+    </div>
+    <div class="split__media reveal">
+      <div class="card"><div class="card__icon"><svg class="" aria-hidden="true"><use href="#i-clock"></use></svg></div><h3>قبل ما تدخل</h3><p>اتأكد إن الميكروفون والكاميرا شغالين، وادخل باسمك الحقيقي عشان الفريق يعرفك. الاجتماع بيفتح في تاب جديد.</p></div>
+    </div>
+  </div>
+  <div class="cta" style="margin-top:40px">
+    <span class="kicker">ملاحظة</span>
+    <h2>اللينك بيتغيّر من لوحة الإدارة</h2>
+    <p>لو اللينك اتغيّر أو الاجتماع اتنقل لميعاد تاني، بيتحدّث من لوحة الإدارة وبيظهر هنا على طول.</p>
+  </div>
+</div></section>
+</div>
 <div class="route" id="route-contact" hidden>
 <section class="page-head">
   <div class="wrap">
@@ -1162,6 +1530,28 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     </div>
   </div>
 </section>
+</div>
+<div class="route" id="route-admin" hidden>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="#/home">الرئيسية</a><span>/</span><span>لوحة الإدارة</span></div>
+    <h1>لوحة الإدارة</h1>
+    <p>الدخول مخصص لمشرفي المؤسسة فقط.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap wrap--narrow">
+  <div class="form-card reveal" id="admin-login-card">
+    <h2 style="font-size:1.4rem;margin-bottom:6px">تسجيل الدخول</h2>
+    <p class="muted" style="margin-bottom:20px;font-size:.9rem">ادخل بإيميل المشرف وكلمة السر.</p>
+    <form id="admin-login" autocomplete="on">
+      <div class="field"><label for="ad-email">الإيميل</label><input id="ad-email" name="email" type="email" required placeholder="name@example.com" dir="ltr"></div>
+      <div class="field"><label for="ad-pass">كلمة السر</label><input id="ad-pass" name="password" type="password" required placeholder="••••••••" dir="ltr"></div>
+      <button class="btn" type="submit" style="width:100%">دخول</button>
+      <div class="form-status" data-status role="status" aria-live="polite"></div>
+    </form>
+  </div>
+  <div id="admin-app" hidden></div>
+</div></section>
 </div></main>
 
 <footer class="site-footer">
@@ -1180,13 +1570,21 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
           <li><a href="#/about">عن المؤسسة</a></li>
           <li><a href="#/fields">مجالات العمل</a></li>
           <li><a href="#/projects">المشاريع والأنشطة</a></li>
+          <li><a href="#/members">مجلس الأمناء والأعضاء</a></li>
+          <li><a href="#/beneficiaries">المستفيدون</a></li>
           <li><a href="#/transparency">الشفافية والتقارير</a></li>
+          <li><a href="#/documents">الوثائق والتقارير</a></li>
         </ul>
       </div>
       <div class="foot-col">
         <h5>شارك</h5>
         <ul>
           <li><a href="#/volunteer">التطوع معنا</a></li>
+          <li><a href="#/news">الأخبار والفعاليات</a></li>
+          <li><a href="#/gallery">معرض الصور</a></li>
+          <li><a href="#/partners">الشراكات</a></li>
+          <li><a href="#/faq">الأسئلة الشائعة</a></li>
+          <li><a href="#/meetings">الاجتماعات</a></li>
           <li><a href="#/contact">اتصل بنا</a></li>
           <li><a href="#/donate">التبرع <span class="muted">(قريبًا)</span></a></li>
         </ul>
@@ -1222,6 +1620,7 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     whatsapp: "201113277287",
     phone: "+201113277287",
     phoneDisplay: "0111 327 7287",
+    meetingUrl: "https://meet.jit.si/malek-sohag-9f3k2q7x",
     email: "",
     facebook: ""
   };
@@ -1290,6 +1689,13 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
     var msg = el.getAttribute("data-wa") || "";
     el.href = "https://wa.me/" + SITE.whatsapp + (msg ? "?text=" + encodeURIComponent(msg) : "");
     el.target = "_blank"; el.rel = "noopener";
+  });
+  document.querySelectorAll("[data-meeting]").forEach(function (el) {
+    if (!SITE.meetingUrl) return;
+    el.href = SITE.meetingUrl;
+  });
+  document.querySelectorAll("[data-meeting-text]").forEach(function (el) {
+    if (SITE.meetingUrl) el.textContent = SITE.meetingUrl;
   });
   document.querySelectorAll("[data-tel]").forEach(function (el) {
     if (!SITE.phone) { el.remove(); return; }
@@ -1373,7 +1779,7 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
 </script>
 
 <script>
-(function(){var routes=['home','about','fields','projects','volunteer','transparency','contact','donate'];
+(function(){var routes=['home','about','members','fields','projects','beneficiaries','volunteer','transparency','documents','news','gallery','partners','faq','meetings','contact','donate','admin'];
 function show(){var h=(location.hash||'#/home').replace('#/','');if(routes.indexOf(h)<0)h='home';
 routes.forEach(function(r){var el=document.getElementById('route-'+r);if(el)el.hidden=(r!==h);});
 document.querySelectorAll('a[href^="#/"]').forEach(function(a){if(a.getAttribute('href')==='#/'+h){a.setAttribute('aria-current','page');}else{a.removeAttribute('aria-current');}});
