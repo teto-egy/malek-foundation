@@ -160,7 +160,7 @@
     if (!app || !card || !loginForm) return;
 
     var status = loginForm.querySelector("[data-status]");
-    var fbRef = null, volunteers = [], stats = [], tab = "volunteers";
+    var fbRef = null, volunteers = [], stats = [], messages = [], tab = "volunteers", shown = 50;
 
     function say(msg, isErr) {
       if (!status) return;
@@ -351,7 +351,7 @@
         });
       });
       right.appendChild(refresh);
-      [["volunteers", "المتطوعون"], ["stats", "الإحصائيات"]].forEach(function (t) {
+      [["volunteers", "المتطوعون"], ["messages", "الرسائل"], ["stats", "الإحصائيات"]].forEach(function (t) {
         var b = el("button", "btn btn--ghost btn--sm" + (tab === t[0] ? " is-active" : ""), t[1]);
         b.type = "button";
         b.addEventListener("click", function () { tab = t[0]; render(); });
@@ -367,6 +367,7 @@
 
     function render() {
       if (tab === "stats") { renderStats(); }
+      else if (tab === "messages") { renderMessages(); }
       else { renderVolunteers(); }
       var who = app.querySelector("[data-admin-email]");
       var u = fbRef && fbRef.auth().currentUser;
@@ -426,7 +427,7 @@
         });
         list.innerHTML = "";
         empty.hidden = filtered.length > 0;
-        filtered.forEach(function (r) {
+        filtered.slice(0, shown).forEach(function (r) {
           var c = el("article", "admin-card");
           var top = el("div", "admin-card__top");
           top.appendChild(el("strong", "", r.name || "بدون اسم"));
@@ -445,13 +446,117 @@
           if (r.avail && r.avail.length) c.appendChild(el("p", "admin-card__line", "المواعيد: " + r.avail.join("، ")));
           if (r.notes) c.appendChild(el("p", "admin-card__line", r.notes));
           c.appendChild(el("p", "admin-card__date", fmtDate(r.createdAt)));
+          var acts = el("div", "admin-card__acts");
+          var st = el("select");
+          st.setAttribute("aria-label", "حالة المتطوع");
+          ["جديد", "تم التواصل", "قيد التدريب", "متطوع نشط", "مؤجل"].forEach(function (k) {
+            var o = el("option", "", k);
+            o.value = k;
+            if ((r.status || "جديد") === k) o.selected = true;
+            st.appendChild(o);
+          });
+          st.addEventListener("change", function () {
+            st.disabled = true;
+            fbRef.firestore().collection("malek_volunteers").doc(r.id).update({ status: st.value })
+              .then(function () { r.status = st.value; st.disabled = false; })
+              .catch(function () { st.disabled = false; });
+          });
+          acts.appendChild(st);
+          var del = el("button", "btn btn--ghost btn--sm", "حذف");
+          del.type = "button";
+          del.addEventListener("click", function () {
+            if (!window.confirm("تأكيد حذف استمارة " + (r.name || "") + "؟")) return;
+            del.disabled = true;
+            fbRef.firestore().collection("malek_volunteers").doc(r.id).delete()
+              .then(function () {
+                volunteers = volunteers.filter(function (x) { return x.id !== r.id; });
+                render();
+              })
+              .catch(function () { del.disabled = false; });
+          });
+          acts.appendChild(del);
+          c.appendChild(acts);
           list.appendChild(c);
         });
+        if (filtered.length > shown) {
+          var more = el("button", "btn btn--ghost btn--sm", "عرض المزيد (" + (filtered.length - shown) + ")");
+          more.type = "button";
+          more.style.marginTop = "10px";
+          more.addEventListener("click", function () { shown += 50; apply(); });
+          list.appendChild(more);
+        }
       }
       search.addEventListener("input", apply);
       fField.addEventListener("change", apply);
       fArea.addEventListener("change", apply);
       exp.addEventListener("click", function () { exportVolunteersCSV(filtered); });
+      apply();
+    }
+
+    function renderMessages() {
+      app.innerHTML = "";
+      app.appendChild(head("رسائل اتصل بنا"));
+      var tools = el("div", "admin-tools");
+      var search = el("input");
+      search.type = "search";
+      search.placeholder = "ابحث بالاسم أو الموضوع أو الرسالة";
+      search.setAttribute("aria-label", "بحث في الرسائل");
+      tools.appendChild(search);
+      app.appendChild(tools);
+      var list = el("div", "admin-list");
+      var empty = el("p", "admin-empty", "مفيش رسائل اتصل بنا لسه.");
+      app.appendChild(list);
+      app.appendChild(empty);
+      function apply() {
+        var q = search.value.trim().toLowerCase();
+        var rows = messages.filter(function (m) {
+          if (!q) return true;
+          return ((m.name || "") + " " + (m.contact || "") + " " + (m.subject || "") + " " + (m.message || "")).toLowerCase().indexOf(q) > -1;
+        });
+        list.innerHTML = "";
+        empty.hidden = rows.length > 0;
+        rows.forEach(function (m) {
+          var c = el("article", "admin-card");
+          var top = el("div", "admin-card__top");
+          top.appendChild(el("strong", "", m.name || "بدون اسم"));
+          top.appendChild(el("span", "admin-badge", m.status || "جديد"));
+          c.appendChild(top);
+          var meta = el("div", "admin-card__meta");
+          if (m.contact) meta.appendChild(el("span", "", m.contact));
+          if (m.subject) meta.appendChild(el("span", "", m.subject));
+          c.appendChild(meta);
+          if (m.message) c.appendChild(el("p", "admin-card__line", m.message));
+          c.appendChild(el("p", "admin-card__date", fmtDate(m.createdAt)));
+          var acts = el("div", "admin-card__acts");
+          if ((m.status || "جديد") !== "تم الرد") {
+            var done = el("button", "btn btn--ghost btn--sm", "تم الرد");
+            done.type = "button";
+            done.addEventListener("click", function () {
+              done.disabled = true;
+              fbRef.firestore().collection("malek_messages").doc(m.id).update({ status: "تم الرد" })
+                .then(function () { m.status = "تم الرد"; render(); })
+                .catch(function () { done.disabled = false; });
+            });
+            acts.appendChild(done);
+          }
+          var del = el("button", "btn btn--ghost btn--sm", "حذف");
+          del.type = "button";
+          del.addEventListener("click", function () {
+            if (!window.confirm("تأكيد حذف الرسالة؟")) return;
+            del.disabled = true;
+            fbRef.firestore().collection("malek_messages").doc(m.id).delete()
+              .then(function () {
+                messages = messages.filter(function (x) { return x.id !== m.id; });
+                render();
+              })
+              .catch(function () { del.disabled = false; });
+          });
+          acts.appendChild(del);
+          c.appendChild(acts);
+          list.appendChild(c);
+        });
+      }
+      search.addEventListener("input", apply);
       apply();
     }
 
@@ -526,7 +631,11 @@
         .then(function (snap) {
           stats = snap.docs.map(function (d) { return d.data(); });
         }).catch(function () { stats = []; });
-      return Promise.all([p1, p2]);
+      var p3 = db.collection("malek_messages").orderBy("createdAt", "desc").limit(300).get()
+        .then(function (snap) {
+          messages = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+        }).catch(function () { messages = []; });
+      return Promise.all([p1, p2, p3]);
     }
 
     loadSDK().then(function (fb) {
