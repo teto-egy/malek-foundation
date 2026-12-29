@@ -682,6 +682,23 @@
       });
     }
 
+    function loadData() {
+      var db = fbRef.firestore();
+      var p1 = db.collection("malek_volunteers").orderBy("createdAt", "desc").limit(500).get()
+        .then(function (snap) {
+          volunteers = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+        }).catch(function () { volunteers = []; });
+      var p2 = db.collection("malek_stats").orderBy("date", "desc").limit(4000).get()
+        .then(function (snap) {
+          stats = snap.docs.map(function (d) { return d.data(); });
+        }).catch(function () { stats = []; });
+      var p3 = db.collection("malek_messages").orderBy("createdAt", "desc").limit(300).get()
+        .then(function (snap) {
+          messages = snap.docs.map(function (d) { var v = d.data(); v.id = d.id; return v; });
+        }).catch(function () { messages = []; });
+      return Promise.all([p1, p2, p3]);
+    }
+
     loadSDK().then(function (fb) {
       fbRef = fb;
       fb.auth().onAuthStateChanged(function (user) {
