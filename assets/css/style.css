@@ -1,43 +1,43 @@
 /* مؤسسة مالك للتنمية والأعمال الخيرية — سوهاج */
 :root{
-  --green-950:#04130c;
-  --bg:#071a12;
-  --bg-2:#0a2418;
-  --bg-3:#0d2d1e;
-  --surface:rgba(255,255,255,.045);
-  --surface-2:rgba(255,255,255,.075);
-  --line:rgba(212,175,55,.20);
-  --line-soft:rgba(255,255,255,.08);
-  --text:#f4f0e3;
-  --muted:#b7c6ba;
-  --gold:#d9b64a;
-  --gold-2:#f4dd9a;
-  --gold-deep:#a9832a;
-  --green:#1f9a56;
-  --green-soft:#123f28;
-  --cream:#fbf6e9;
-  --shadow:0 24px 60px -24px rgba(0,0,0,.75);
+  --green-950:#050d09;
+  --bg:#0b1511;
+  --bg-2:#101d16;
+  --bg-3:#16261c;
+  --surface:rgba(244,232,206,.055);
+  --surface-2:rgba(244,232,206,.09);
+  --line:rgba(198,160,74,.26);
+  --line-soft:rgba(236,224,196,.10);
+  --text:#efe7d4;
+  --muted:#adb6a2;
+  --gold:#c6a052;
+  --gold-2:#e6cd93;
+  --gold-deep:#8f6a26;
+  --green:#2c7a51;
+  --green-soft:#123527;
+  --cream:#f7f0df;
+  --shadow:0 30px 70px -30px rgba(0,0,0,.85);
   --radius:20px;
   --maxw:1180px;
   --font-body:"Almarai","Segoe UI",Tahoma,system-ui,sans-serif;
   --font-display:"Aref Ruqaa","Almarai",Georgia,serif;
 }
 html[data-theme="light"]{
-  --bg:#fbf7ec;
-  --bg-2:#f4edda;
-  --bg-3:#efe6cf;
-  --surface:#ffffff;
-  --surface-2:#fffdf7;
-  --line:rgba(169,131,42,.28);
-  --line-soft:rgba(18,38,27,.10);
-  --text:#12261b;
-  --muted:#4e6156;
-  --gold:#a9832a;
-  --gold-2:#8a6a1f;
-  --gold-deep:#7a5c18;
-  --green:#0f6b3b;
-  --green-soft:#e7f0e7;
-  --shadow:0 22px 50px -28px rgba(18,38,27,.45);
+  --bg:#e7d9bd;
+  --bg-2:#e1d0ae;
+  --bg-3:#d8c49c;
+  --surface:#f3ead6;
+  --surface-2:#f9f2e2;
+  --line:rgba(140,104,38,.34);
+  --line-soft:rgba(58,44,20,.15);
+  --text:#231c10;
+  --muted:#5b5140;
+  --gold:#8f6a26;
+  --gold-2:#79561a;
+  --gold-deep:#66490f;
+  --green:#14563a;
+  --green-soft:#d6e2cd;
+  --shadow:0 26px 58px -32px rgba(48,34,12,.5);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -624,3 +624,186 @@ html[data-theme="light"] .ornament{color:#8a6a1f;opacity:1}
   .admin-head__actions .btn{padding:10px 6px;font-size:.85rem;text-align:center}
   .admin-head{align-items:stretch}
 }
+
+
+/* ==========================================================================
+   طبقة العمق والمزاج — أرضية أدفأ وأغمق، طبقات وظلال وحدود ذهبية رقيقة
+   ========================================================================== */
+
+/* أرضية الصفحة: تدرّج هادي + لمستين لونيتين بدل لون واحد مسطح */
+body{
+  background:
+    radial-gradient(1100px 620px at 88% -6%, rgba(198,160,74,.10), transparent 62%),
+    radial-gradient(820px 520px at 4% 2%, rgba(44,122,81,.16), transparent 58%),
+    var(--bg);
+}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(1000px 580px at 90% -8%, rgba(140,104,38,.22), transparent 64%),
+    radial-gradient(820px 520px at 2% 0%, rgba(20,86,58,.10), transparent 60%),
+    linear-gradient(180deg,#eadcc2 0%,#e5d5b6 46%,#e0cfad 100%);
+}
+@media (min-width:900px){
+  body{background-attachment:fixed,fixed,fixed}
+  html[data-theme="light"] body{background-attachment:fixed,fixed,fixed}
+}
+
+/* إيقاع الأقسام: شريط أغمق/أدفأ بين كل قسم والتاني */
+main > section:not(.hero):nth-of-type(even){
+  background:linear-gradient(180deg, rgba(255,246,224,.022), rgba(0,0,0,.20));
+  border-top:1px solid var(--line-soft);
+  border-bottom:1px solid rgba(0,0,0,.28);
+}
+html[data-theme="light"] main > section:not(.hero):nth-of-type(even){
+  background:linear-gradient(180deg, rgba(255,251,238,.60), rgba(126,96,44,.07));
+  border-top:1px solid rgba(255,252,244,.6);
+  border-bottom:1px solid var(--line-soft);
+}
+
+/* الهيرو: حضور أعمق وهالة ذهبية أهدى */
+.hero{
+  background:
+    radial-gradient(120% 92% at 78% 6%,rgba(198,160,74,.20),transparent 60%),
+    radial-gradient(92% 84% at 12% 94%,rgba(44,122,81,.28),transparent 62%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 52%,var(--bg) 100%);
+  box-shadow:inset 0 -60px 90px -70px rgba(0,0,0,.9);
+}
+html[data-theme="light"] .hero{
+  background:
+    radial-gradient(120% 92% at 80% 4%,rgba(198,160,74,.34),transparent 62%),
+    radial-gradient(92% 84% at 10% 96%,rgba(20,86,58,.16),transparent 64%),
+    linear-gradient(180deg,#e9dabd 0%,#e2d1ae 54%,#ddcaa4 100%);
+  box-shadow:inset 0 -70px 100px -80px rgba(70,50,18,.5);
+}
+
+/* رأس الصفحات الداخلية */
+.page-head{
+  background:
+    radial-gradient(110% 130% at 84% -10%,rgba(198,160,74,.20),transparent 62%),
+    linear-gradient(180deg,var(--bg-2),var(--bg));
+  box-shadow:inset 0 -50px 70px -70px rgba(0,0,0,.85);
+}
+html[data-theme="light"] .page-head{
+  background:
+    radial-gradient(110% 130% at 84% -10%,rgba(140,104,38,.26),transparent 64%),
+    linear-gradient(180deg,#e6d6b7,#e0cfad);
+  box-shadow:inset 0 -60px 80px -80px rgba(70,50,18,.45);
+}
+
+/* الكروت والأسطح: حد داخلي فاتح + ظل حقيقي */
+.card,.form-card,.split__media,.stat,.admin-card,.admin-stat{
+  box-shadow:inset 0 1px 0 rgba(255,248,230,.07), 0 18px 42px -34px rgba(0,0,0,.9);
+}
+html[data-theme="light"] .card,html[data-theme="light"] .form-card,html[data-theme="light"] .split__media,
+html[data-theme="light"] .stat,html[data-theme="light"] .admin-card,html[data-theme="light"] .admin-stat{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 18px 40px -34px rgba(70,50,18,.5);
+}
+.card:hover,.admin-card:hover{
+  border-color:color-mix(in srgb,var(--gold) 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,248,230,.10), 0 34px 60px -34px rgba(0,0,0,.95);
+}
+html[data-theme="light"] .card:hover,html[data-theme="light"] .admin-card:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 28px 50px -32px rgba(70,50,18,.55);
+}
+.card:active{transform:translateY(-2px)}
+
+/* الأزرار: حالات واضحة للتحويم والضغط */
+.btn{
+  box-shadow:0 16px 32px -16px rgba(198,160,74,.75), inset 0 1px 0 rgba(255,252,240,.45);
+}
+.btn:hover{box-shadow:0 24px 42px -18px rgba(198,160,74,.9), inset 0 1px 0 rgba(255,252,240,.55)}
+.btn:active{transform:translateY(0) scale(.985);box-shadow:0 10px 22px -14px rgba(198,160,74,.8), inset 0 2px 6px rgba(0,0,0,.22)}
+.btn--ghost{box-shadow:inset 0 1px 0 rgba(255,248,230,.05)}
+.btn--ghost:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 40%,transparent)}
+.btn--ghost:active{background:color-mix(in srgb,var(--gold) 14%,transparent);transform:translateY(0)}
+
+/* حقول الفورم: عمق داخلي بدل صندوق مسطح */
+.field input,.field select,.field textarea{
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,248,230,.04);
+}
+html[data-theme="light"] .field input,html[data-theme="light"] .field select,html[data-theme="light"] .field textarea{
+  box-shadow:inset 0 1px 4px rgba(80,60,25,.14);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent), inset 0 1px 4px rgba(0,0,0,.12);
+}
+
+/* شريط الهيدر والفوتير: أعمق من الأرضية */
+.site-header::before{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.site-header.is-scrolled{box-shadow:0 18px 44px -34px rgba(0,0,0,.95)}
+html[data-theme="light"] .site-header::before{background:color-mix(in srgb,var(--bg) 86%,transparent)}
+html[data-theme="light"] .site-header.is-scrolled{box-shadow:0 16px 40px -34px rgba(70,50,18,.55)}
+
+.site-footer{background:linear-gradient(180deg,var(--bg),#050d09);box-shadow:inset 0 1px 0 rgba(255,248,230,.05)}
+html[data-theme="light"] .site-footer{background:linear-gradient(180deg,#dfceac,#d3bf98);box-shadow:inset 0 1px 0 rgba(255,252,244,.7)}
+
+/* شريط بيانات القيد */
+.strip{background:color-mix(in srgb,var(--bg-2) 85%,transparent)}
+.strip__item{background:linear-gradient(180deg,var(--bg-2),color-mix(in srgb,var(--bg-2) 80%,#000))}
+html[data-theme="light"] .strip{background:rgba(120,92,44,.10)}
+html[data-theme="light"] .strip__item{background:linear-gradient(180deg,#efe3ca,#e9dcc0)}
+
+/* بطاقات الإحصائيات والأيقونات: حد ذهبي رقيق أوضح */
+.card__icon{box-shadow:inset 0 0 0 1px rgba(198,160,74,.18)}
+html[data-theme="light"] .card__icon{box-shadow:inset 0 0 0 1px rgba(140,104,38,.22)}
+
+/* الوضع الداكن للشعار داخل الإطار الفاتح يفضل زي ما هو */
+.brand__logo,.crest__disc{box-shadow:0 10px 26px -14px rgba(0,0,0,.85),inset 0 0 0 1px rgba(140,104,38,.5)}
+
+@media (prefers-reduced-motion:reduce){
+  .card:hover{transform:none}
+}
+
+
+/* --- تعديلات الاتزان: هيدر مش متكسّر + هيرو مليان مش فاضي --- */
+@media (max-width:1400px){
+  .nav a{padding:8px 9px;font-size:.87rem;white-space:nowrap}
+  .brand__sub{font-size:.64rem}
+}
+@media (max-width:1180px){
+  .nav a{padding:8px 7px;font-size:.83rem}
+}
+.nav a{white-space:nowrap}
+
+@media (min-width:900px){
+  .hero{padding-block:clamp(64px,7.5vw,112px) clamp(76px,8.5vw,124px)}
+  .hero-grid{grid-template-columns:1.02fr .98fr;gap:clamp(34px,5vw,76px)}
+  .hero-copy{max-width:46ch}
+  .hero::before{opacity:.5}
+  .crest__disc{width:clamp(290px,33vw,400px)}
+  .page-head{padding-block:clamp(52px,6vw,84px) clamp(34px,4vw,48px)}
+}
+.hero-copy{position:relative;isolation:isolate}
+.hero-copy::before{
+  content:"";position:absolute;inset:-10% -14%;z-index:-1;pointer-events:none;
+  background:radial-gradient(58% 58% at 72% 42%,rgba(198,160,74,.20),transparent 72%);
+  filter:blur(14px);
+}
+html[data-theme="light"] .hero-copy::before{
+  background:radial-gradient(58% 58% at 72% 42%,rgba(255,247,226,.85),transparent 74%);
+  filter:blur(18px);
+}
+
+/* لمحة أخضر من اللوجو في الوضع الفاتح بدل الذهبي المسطح */
+html[data-theme="light"] main > section:not(.hero):nth-of-type(even){
+  background:linear-gradient(180deg, rgba(255,251,238,.62), rgba(20,86,58,.07) 70%, rgba(126,96,44,.07));
+}
+html[data-theme="light"] .hero{
+  background:
+    radial-gradient(120% 92% at 80% 4%,rgba(198,160,74,.30),transparent 60%),
+    radial-gradient(95% 88% at 8% 98%,rgba(20,86,58,.20),transparent 64%),
+    linear-gradient(180deg,#e9dabd 0%,#e2d1ae 54%,#dcc9a2 100%);
+}
+html[data-theme="light"] .site-header::before{background:color-mix(in srgb,#efe3cb 90%,transparent)}
+html[data-theme="light"] .page-head{
+  background:
+    radial-gradient(110% 130% at 84% -10%,rgba(198,160,74,.26),transparent 62%),
+    radial-gradient(90% 120% at 6% 110%,rgba(20,86,58,.14),transparent 60%),
+    linear-gradient(180deg,#e6d6b7,#dfceab);
+}
+
+html[data-theme="light"] .field input,html[data-theme="light"] .field select,html[data-theme="light"] .field textarea{background:#faf3e3}
+html[data-theme="light"] .check{background:color-mix(in srgb,#f7efdd 70%,transparent);border-color:var(--line-soft)}
+html[data-theme="light"] .check:has(input:checked){background:rgba(140,104,38,.12);border-color:var(--gold)}
+html[data-theme="light"] .form-card{background:linear-gradient(170deg,#f5edda,#f1e7d0)}
+html[data-theme="light"] .form-status{background:rgba(20,86,58,.10);border-color:rgba(20,86,58,.28)}
