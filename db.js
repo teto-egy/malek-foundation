@@ -706,7 +706,12 @@
           card.hidden = false;
           app.hidden = true;
           fb.firestore().collection("malek_settings").doc("admin").get()
-            .then(function (d) { if (d.exists) showLoginForm(); else showSetupForm(); })
+            .then(function (d) {
+              if (!d.exists) { showSetupForm(); return; }
+              return fb.auth().fetchSignInMethodsForEmail(ADMIN_EMAIL)
+                .then(function (m) { if (!m || !m.length) showSetupForm(); else showLoginForm(); })
+                .catch(function () { showLoginForm(); });
+            })
             .catch(function () { showLoginForm(); });
           return;
         }
