@@ -286,7 +286,9 @@
     if (pIn && pPrev) {
       pIn.addEventListener("change", function () {
         var f = pIn.files && pIn.files[0];
-        if (!f) { pPrev.hidden = true; pPrev.removeAttribute("src"); return; }
+        var nm = document.getElementById("reg-photo-name");
+        if (!f) { pPrev.hidden = true; pPrev.removeAttribute("src"); if (nm) nm.textContent = "اختار صورة من الموبايل"; return; }
+        if (nm) nm.textContent = "تم اختيار الصورة — " + (f.name || "").slice(0, 28);
         try { pPrev.src = URL.createObjectURL(f); pPrev.hidden = false; } catch (e) {}
       });
     }
