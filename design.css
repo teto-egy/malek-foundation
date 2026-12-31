@@ -509,3 +509,7 @@ html[data-theme="dark"] .theme-toggle svg:last-of-type{display:inline-block}
 
 /* activity rows: keep long text readable */
 .split__list li span{min-width:0}
+
+/* embedded map: full column width */
+.map{min-width:0}
+iframe{width:100%;min-height:clamp(280px,34vw,400px);border:1px solid var(--line);border-radius:var(--radius);display:block;background:var(--card-2);box-shadow:var(--shadow-1)}
