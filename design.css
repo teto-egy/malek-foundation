@@ -493,3 +493,19 @@ html[data-theme="dark"] .check:has(input:checked){background:#0f2b20;color:var(-
   .site-header,.drawer,.site-footer .foot-links,.btn{display:none!important}
   body{background:#fff;color:#000}
 }
+
+/* ---------- 17. fixes ---------- */
+/* theme toggle: one glyph at a time */
+.theme-toggle svg{display:none}
+.theme-toggle svg:first-of-type{display:inline-block}
+html[data-theme="dark"] .theme-toggle svg:first-of-type{display:none}
+html[data-theme="dark"] .theme-toggle svg:last-of-type{display:inline-block}
+
+/* embedded map */
+.split iframe,.split__media iframe{width:100%;min-height:clamp(260px,32vw,380px);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1);display:block;background:var(--card-2)}
+
+/* disabled ghost buttons inside cards should hug their text */
+.card .btn,.file-card .btn{width:auto;align-self:flex-start}
+
+/* activity rows: keep long text readable */
+.split__list li span{min-width:0}
